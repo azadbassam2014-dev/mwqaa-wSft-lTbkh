@@ -1,6 +1,6 @@
-# [Project name]
+# مطبخنا
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+موقع وصفات طبخ عربي يساعد المستخدمين على اكتشاف وصفات الأكل والحلويات وتحضيرها بسهولة.
 
 ## Run & Operate
 
@@ -22,23 +22,30 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/matbakhna/src/App.tsx` — التطبيق وبيانات الوصفات والتفاعلات المحلية.
+- `artifacts/matbakhna/src/index.css` — نظام الألوان والخطوط والتنسيق المتجاوب.
+- `artifacts/matbakhna` — تطبيق الويب القابل للتشغيل.
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- النسخة الأولى تعمل ببيانات محلية لتقديم تجربة كاملة بدون إعداد خدمة خارجية.
+- الحفظ في المفضلة يستمر عبر `localStorage` على نفس الجهاز.
+- الموقع يستخدم RTL ومحتوى عربي أصلي مع مسار مستقل لتفاصيل كل وصفة.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- استكشاف وصفات مختارة للأكل والحلويات.
+- البحث بالاسم أو المكوّن والتصفية حسب التصنيف.
+- فتح تفاصيل الوصفة مع المقادير والخطوات والوقت والصعوبة.
+- حفظ الوصفات ومشاركتها والعودة إلى الصفحة الرئيسية.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+لا توجد تفضيلات إضافية محفوظة.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+التطبيق مستقل عن خادم الـ API حاليًا؛ أي نقل لبيانات الوصفات إلى قاعدة بيانات يجب أن يضيف عقد API قبل ربط الواجهة.
 
 ## Pointers
 

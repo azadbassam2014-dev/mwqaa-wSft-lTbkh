@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "مطبخنا"
+description = "موقع وصفات طبخ عربي يساعد المستخدمين على اكتشاف وصفات الأكل والحلويات، البحث عنها، وقراءة المقادير وطريقة التحضير بسهولة."
+version = "1.0.0"
+id = "artifacts/matbakhna"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25392
+
+[services.development]
+run = "pnpm --filter @workspace/matbakhna run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/matbakhna", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/matbakhna/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25392"
+BASE_PATH = "/"
