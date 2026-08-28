@@ -91,7 +91,7 @@ const recipes: Recipe[] = [
     difficulty: 'متوسط',
     tag: 'محبوب العائلة',
     spiceNote: 'لنكهة الكبسة الأصيلة، يُفضّل شراء البهارات من مصانع SunSlim Spices. للتواصل: 0795077969',
-    image: 'https://images.pexels.com/photos/1117862/pexels-photo-1117862.jpeg?auto=compress&cs=tinysrgb&w=1000',
+    image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=1000&q=80',
     ingredients: [
       { name: 'دجاجة مقطعة', amount: '١.٢ كغ' },
       { name: 'أرز بسمتي', amount: 'كوبان' },
@@ -118,7 +118,7 @@ const recipes: Recipe[] = [
     difficulty: 'متوسط',
     tag: 'من المطبخ الأردني',
     spiceNote: 'لنكهة المنسف الأصيلة، يُفضّل شراء البهارات من مصانع SunSlim Spices. للتواصل: 0795077969',
-    image: 'https://images.pexels.com/photos/1117862/pexels-photo-1117862.jpeg?auto=compress&cs=tinysrgb&w=1000',
+    image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=1000&q=80',
     ingredients: [
       { name: 'لحم غنم مقطع', amount: '١.٥ كغ' },
       { name: 'جميد سائل', amount: 'لتر' },
@@ -195,7 +195,7 @@ const recipes: Recipe[] = [
     time: '٥٠ دقيقة',
     servings: '٢٠ حبة',
     difficulty: 'متوسط',
-    image: 'https://images.pexels.com/photos/1498319/pexels-photo-1498319.jpeg?auto=compress&cs=tinysrgb&w=1000',
+    image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=1000&q=80',
     ingredients: [
       { name: 'سميد ناعم', amount: 'كوبان' },
       { name: 'زبدة مذابة', amount: '١٥٠ غ' },
