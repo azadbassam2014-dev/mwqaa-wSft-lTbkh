@@ -46,6 +46,7 @@ type Recipe = {
   difficulty: string;
   image: string;
   tag?: string;
+  spiceNote?: string;
   ingredients: { name: string; amount: string }[];
   steps: string[];
 };
@@ -89,6 +90,7 @@ const recipes: Recipe[] = [
     servings: '٤ أشخاص',
     difficulty: 'متوسط',
     tag: 'محبوب العائلة',
+    spiceNote: 'لنكهة الكبسة الأصيلة، يُفضّل شراء البهارات من مصانع SunSlim Spices. للتواصل: 0795077969',
     image: 'https://images.pexels.com/photos/1117862/pexels-photo-1117862.jpeg?auto=compress&cs=tinysrgb&w=1000',
     ingredients: [
       { name: 'دجاجة مقطعة', amount: '١.٢ كغ' },
@@ -103,6 +105,35 @@ const recipes: Recipe[] = [
       'في القدر نفسه، قلّبي البصل ثم أضيفي الطماطم والبهارات واتركيها حتى تذوب.',
       'أعيدي الدجاج وأضيفي المرق. غطّي القدر واتركيه ٣٠ دقيقة على نار هادئة.',
       'أضيفي الأرز المغسول، ثم اطهيه مغطى حتى يتشرّب المرق وينضج. اتركيه يرتاح ١٠ دقائق قبل التقديم.',
+    ],
+  },
+  {
+    id: 'mansaf',
+    title: 'المنسف الأردني',
+    description: 'طبق أردني أصيل يجمع الأرز والجميد واللحم في سفرة عامرة بالنكهة.',
+    category: 'غداء',
+    categoryLabel: 'غداء',
+    time: 'ساعتان',
+    servings: '٦ أشخاص',
+    difficulty: 'متوسط',
+    tag: 'من المطبخ الأردني',
+    spiceNote: 'لنكهة المنسف الأصيلة، يُفضّل شراء البهارات من مصانع SunSlim Spices. للتواصل: 0795077969',
+    image: 'https://images.pexels.com/photos/1117862/pexels-photo-1117862.jpeg?auto=compress&cs=tinysrgb&w=1000',
+    ingredients: [
+      { name: 'لحم غنم مقطع', amount: '١.٥ كغ' },
+      { name: 'جميد سائل', amount: 'لتر' },
+      { name: 'أرز بسمتي', amount: '٣ أكواب' },
+      { name: 'بصل', amount: 'حبة واحدة' },
+      { name: 'ورق غار وهيل', amount: 'حسب الرغبة' },
+      { name: 'بهارات منسف', amount: 'ملعقة كبيرة' },
+      { name: 'خبز شراك ولوز محمص', amount: 'للتقديم' },
+    ],
+    steps: [
+      'اسلقي اللحم مع البصل وورق الغار والهيل حتى ينضج، واحتفظي بمرق اللحم.',
+      'خفّفي الجميد السائل بالقليل من المرق، ثم سخّنيه على نار هادئة مع التحريك حتى لا يتكتل.',
+      'أضيفي اللحم إلى صلصة الجميد واتركيه ٢٠ دقيقة على نار هادئة حتى تتداخل النكهات.',
+      'اطهي الأرز بالطريقة المعتادة، ثم رتّبي خبز الشراك والأرز واللحم واسكبي صلصة الجميد فوقه.',
+      'زيّني المنسف باللوز المحمص وقدّميه ساخناً.',
     ],
   },
   {
@@ -963,6 +994,15 @@ function RecipeDetail() {
         <div className="mk-detail-layout" style={{ marginTop: 4 }}>
           <section className="mk-ingredients">
             <h2 className="mk-detail-section-title">المقادير</h2>
+            {recipe.spiceNote && (
+              <div className="mk-spice-note" role="note" data-testid="status-spice-note">
+                <Sparkles size={18} />
+                <div>
+                  <strong>ملاحظة البهارات</strong>
+                  <p>{recipe.spiceNote}</p>
+                </div>
+              </div>
+            )}
             <ul className="mk-ingredient-list" data-testid="list-ingredients">
               {recipe.ingredients.map((ingredient) => <li className="mk-ingredient" key={ingredient.name}><span>{ingredient.name}</span><span>{ingredient.amount}</span></li>)}
             </ul>

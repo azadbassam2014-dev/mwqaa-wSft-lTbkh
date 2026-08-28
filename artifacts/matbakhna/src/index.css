@@ -224,6 +224,10 @@ button { cursor: pointer; }
 .mk-ingredients, .mk-steps { margin-top: 58px; }
 .mk-detail-section-title { font-family: var(--app-font-serif); font-size: 25px; letter-spacing: -.05em; margin: 0 0 20px; }
 .mk-ingredient-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 25px; list-style: none; padding: 0; margin: 0; }
+.mk-spice-note { display: flex; gap: 12px; align-items: flex-start; margin: -4px 0 22px; padding: 15px 16px; border: 1px solid rgba(210, 79, 31, .22); border-radius: 14px; background: rgba(243, 189, 63, .12); color: hsl(var(--foreground)); }
+.mk-spice-note svg { flex: 0 0 auto; color: hsl(var(--primary)); margin-top: 2px; }
+.mk-spice-note strong { display: block; color: hsl(var(--primary)); font-size: 13px; margin-bottom: 4px; }
+.mk-spice-note p { margin: 0; font-size: 12px; line-height: 1.8; color: hsl(var(--muted-foreground)); }
 .mk-ingredient { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px dashed hsl(var(--border)); font-size: 13px; }
 .mk-ingredient span:last-child { color: hsl(var(--primary)); font-weight: 600; white-space: nowrap; }
 .mk-step { display: grid; grid-template-columns: 42px 1fr; gap: 14px; margin-bottom: 22px; align-items: start; }
@@ -278,5 +282,6 @@ button { cursor: pointer; }
   .mk-info-item:first-child { padding-right: 0; }
   .mk-info-item strong { font-size: 11px; }
   .mk-ingredient-list { grid-template-columns: 1fr; }
+  .mk-spice-note { margin-top: -2px; }
   .mk-toast { right: 16px; left: 16px; bottom: 16px; text-align: center; }
 }
