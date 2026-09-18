@@ -1,5 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap');
+@layer theme, base, clerk, components, utilities;
 @import 'tailwindcss';
+@import '@clerk/themes/shadcn.css';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
 
@@ -123,6 +125,18 @@ button { cursor: pointer; }
 }
 .mk-nav-link:hover, .mk-nav-link.active { color: hsl(var(--foreground)); background: hsl(var(--muted)); }
 .mk-header-actions { display: flex; align-items: center; gap: 10px; }
+.mk-auth-actions, .mk-auth-user { display: flex; align-items: center; gap: 8px; }
+.mk-auth-greeting { color: hsl(var(--muted-foreground)); font-size: 12px; white-space: nowrap; }
+.mk-auth-button {
+  border: 1px solid transparent; border-radius: 999px; padding: 9px 13px; font-size: 12px;
+  font-weight: 600; transition: transform .2s ease, background-color .2s ease, color .2s ease;
+}
+.mk-auth-button:hover { transform: translateY(-2px); }
+.mk-auth-button-quiet { border-color: hsl(var(--border)); color: hsl(var(--secondary)); background: hsl(var(--card) / .72); }
+.mk-auth-button-quiet:hover { background: hsl(var(--muted)); }
+.mk-auth-button-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+.mk-auth-button-primary:hover { background: hsl(var(--secondary)); }
+.mk-auth-loading { width: 74px; height: 30px; border-radius: 999px; background: hsl(var(--muted)); animation: mk-pulse 1.2s ease-in-out infinite; }
 .mk-icon-btn {
   width: 41px; height: 41px; border: 1px solid hsl(var(--border)); background: hsl(var(--card) / .7);
   border-radius: 50%; color: hsl(var(--secondary)); display: grid; place-items: center; transition: transform .2s ease, background-color .2s ease;
@@ -142,7 +156,7 @@ button { cursor: pointer; }
 .mk-hero-copy { max-width: 500px; color: hsl(var(--muted-foreground)); font-size: 17px; line-height: 1.9; margin: 0 0 28px; }
 .mk-search {
   display: flex; align-items: center; gap: 11px; background: hsl(var(--card)); border: 1px solid hsl(var(--border));
-  border-radius: 18px; padding: 7px 9px 7px 8px; box-shadow: var(--shadow-sm); max-width: 530px; transition: border-color .2s ease, box-shadow .2s ease;
+  width: 100%; border-radius: 18px; padding: 7px 9px 7px 8px; box-shadow: var(--shadow-sm); max-width: 530px; transition: border-color .2s ease, box-shadow .2s ease;
 }
 .mk-search:focus-within { border-color: hsl(var(--primary) / .65); box-shadow: 0 9px 26px rgba(189, 71, 39, .1); }
 .mk-search svg { color: hsl(var(--primary)); flex: 0 0 auto; margin-right: 8px; }
@@ -242,6 +256,50 @@ button { cursor: pointer; }
 .mk-animate { animation: mk-rise .65s both; }
 .mk-delay-1 { animation-delay: .08s; } .mk-delay-2 { animation-delay: .16s; } .mk-delay-3 { animation-delay: .24s; }
 .mk-toast { position: fixed; bottom: 24px; right: 24px; z-index: 20; background: hsl(var(--secondary)); color: hsl(var(--secondary-foreground)); padding: 13px 17px; border-radius: 12px; box-shadow: var(--shadow-md); font-size: 13px; animation: mk-rise .3s both; }
+@keyframes mk-pulse { 50% { opacity: .45; } }
+
+.mk-assistant {
+  margin: 0 0 72px; padding: 28px 30px; border: 1px solid hsl(var(--border)); border-radius: 24px;
+  background: linear-gradient(135deg, hsl(var(--card)), hsl(var(--accent) / .14));
+  box-shadow: var(--shadow-sm);
+}
+.mk-assistant-heading { display: flex; align-items: flex-start; gap: 14px; }
+.mk-assistant-icon {
+  width: 42px; height: 42px; flex: 0 0 auto; border-radius: 14px; display: grid; place-items: center;
+  color: hsl(var(--primary)); background: hsl(var(--primary) / .12);
+}
+.mk-assistant-kicker { color: hsl(var(--primary)); font-size: 12px; font-weight: 700; margin: 0 0 5px; }
+.mk-assistant h2 { margin: 0; font-family: var(--app-font-serif); font-size: 24px; letter-spacing: -.05em; }
+.mk-assistant-heading p:last-child { margin: 7px 0 0; color: hsl(var(--muted-foreground)); font-size: 13px; line-height: 1.8; }
+.mk-assistant-form { display: flex; gap: 9px; margin-top: 21px; }
+.mk-assistant-form input {
+  min-width: 0; flex: 1; border: 1px solid hsl(var(--border)); border-radius: 13px; padding: 12px 14px;
+  outline: 0; background: hsl(var(--card)); color: hsl(var(--foreground)); font-size: 13px;
+}
+.mk-assistant-form input:focus { border-color: hsl(var(--primary) / .65); box-shadow: 0 0 0 3px hsl(var(--primary) / .1); }
+.mk-assistant-form button {
+  border: 0; border-radius: 13px; padding: 12px 18px; background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground)); font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+.mk-assistant-form button:hover { background: hsl(var(--secondary)); }
+.mk-assistant-form button:disabled, .mk-assistant-form input:disabled { cursor: wait; opacity: .65; }
+.mk-assistant-login {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 13px;
+  color: hsl(var(--muted-foreground)); font-size: 12px; line-height: 1.8;
+}
+.mk-assistant-login button { border: 0; padding: 0; background: transparent; color: hsl(var(--primary)); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.mk-assistant-notice { color: hsl(var(--destructive)); font-size: 12px; margin: 13px 0 0; }
+.mk-assistant-answer { margin-top: 18px; padding: 17px; border-radius: 15px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); }
+.mk-assistant-answer strong { color: hsl(var(--primary)); font-size: 13px; }
+.mk-assistant-answer p { color: hsl(var(--foreground)); font-size: 13px; line-height: 2; white-space: pre-wrap; margin: 8px 0 0; }
+.mk-auth-page {
+  min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px;
+  background:
+    radial-gradient(circle at 12% 12%, rgba(228, 171, 71, .16), transparent 23rem),
+    radial-gradient(circle at 90% 78%, rgba(189, 71, 39, .1), transparent 22rem),
+    hsl(var(--background));
+}
+.cl-formFieldInput::placeholder { color: #806f60; opacity: 1; }
 
 @media (max-width: 850px) {
   .mk-shell { padding: 0 20px; }
@@ -254,11 +312,14 @@ button { cursor: pointer; }
   .mk-recipe-grid { grid-template-columns: repeat(2, 1fr); }
   .mk-detail-layout { grid-template-columns: 1fr; gap: 36px; }
   .mk-detail-image { width: 88%; margin: 0 auto; max-height: 530px; }
+  .mk-auth-greeting { display: none; }
 }
 @media (max-width: 560px) {
   .mk-shell { padding: 0 16px; }
   .mk-brand-caption, .mk-kitchen-link span { display: none; }
   .mk-kitchen-link { padding: 11px 13px; }
+  .mk-auth-actions, .mk-auth-user { gap: 5px; }
+  .mk-auth-button { padding: 8px 9px; font-size: 11px; }
   .mk-hero { padding-top: 34px; }
   .mk-hero h1 { font-size: 43px; }
   .mk-hero-copy { font-size: 15px; }
@@ -284,4 +345,10 @@ button { cursor: pointer; }
   .mk-ingredient-list { grid-template-columns: 1fr; }
   .mk-spice-note { margin-top: -2px; }
   .mk-toast { right: 16px; left: 16px; bottom: 16px; text-align: center; }
+  .mk-assistant { padding: 22px 18px; margin-bottom: 48px; }
+  .mk-assistant h2 { font-size: 21px; }
+  .mk-assistant-heading p:last-child { font-size: 12px; }
+  .mk-assistant-form { flex-direction: column; }
+  .mk-assistant-form button { width: 100%; }
+  .mk-assistant-login { align-items: flex-start; flex-direction: column; gap: 3px; }
 }

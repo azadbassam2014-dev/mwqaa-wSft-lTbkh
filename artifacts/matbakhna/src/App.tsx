@@ -1,5 +1,9 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { ClerkProvider, SignIn, SignUp, useAuth, useClerk, useUser } from '@clerk/react';
+import { publishableKeyFromHost } from '@clerk/react/internal';
+import { shadcn } from '@clerk/themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { askCookingAssistant } from '@workspace/api-client-react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -34,6 +38,65 @@ import {
 } from 'wouter';
 
 const queryClient = new QueryClient();
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const clerkPubKey = publishableKeyFromHost(
+  window.location.hostname,
+  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
+);
+const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
+
+if (!clerkPubKey) {
+  throw new Error('Missing VITE_CLERK_PUBLISHABLE_KEY in .env file');
+}
+
+const clerkAppearance = {
+  theme: shadcn,
+  cssLayerName: 'clerk',
+  options: {
+    logoPlacement: 'inside' as const,
+    logoLinkUrl: basePath || '/',
+    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
+  },
+  variables: {
+    colorPrimary: '#bd4727',
+    colorForeground: '#45301f',
+    colorMutedForeground: '#806f60',
+    colorDanger: '#b83a32',
+    colorBackground: '#fffaf2',
+    colorInput: '#fffdf8',
+    colorInputForeground: '#45301f',
+    colorNeutral: '#ded2c0',
+    fontFamily: "'IBM Plex Sans Arabic', sans-serif",
+    borderRadius: '0.9rem',
+  },
+  elements: {
+    rootBox: 'w-full flex justify-center',
+    cardBox: 'bg-[#fffaf2] rounded-2xl w-[440px] max-w-full overflow-hidden',
+    card: '!shadow-none !border-0 !bg-transparent !rounded-none',
+    footer: '!shadow-none !border-0 !bg-transparent !rounded-none',
+    headerTitle: 'text-[#45301f] font-bold',
+    headerSubtitle: 'text-[#806f60]',
+    socialButtonsBlockButtonText: 'text-[#45301f]',
+    formFieldLabel: 'text-[#45301f]',
+    footerActionLink: 'text-[#bd4727]',
+    footerActionText: 'text-[#806f60]',
+    dividerText: 'text-[#806f60]',
+    identityPreviewEditButton: 'text-[#bd4727]',
+    formFieldSuccessText: 'text-[#55733d]',
+    alertText: 'text-[#b83a32]',
+    logoBox: 'h-12',
+    logoImage: 'max-h-12',
+    socialButtonsBlockButton: 'border-[#ded2c0] bg-[#fffdf8] hover:bg-[#f4ecdf]',
+    formButtonPrimary: 'bg-[#bd4727] hover:bg-[#a93d20] text-[#fffaf2]',
+    formFieldInput: 'border-[#ded2c0] bg-[#fffdf8] text-[#45301f]',
+    footerAction: 'border-[#ded2c0]',
+    dividerLine: 'bg-[#ded2c0]',
+    alert: 'border-[#e9b8b2] bg-[#fff1ef]',
+    otpCodeFieldInput: 'border-[#ded2c0] bg-[#fffdf8] text-[#45301f]',
+    formFieldRow: 'text-[#45301f]',
+    main: 'text-[#45301f]',
+  },
+};
 
 type Recipe = {
   id: string;
@@ -430,7 +493,7 @@ const recipes: Recipe[] = [
     servings: 'شخص واحد',
     difficulty: 'سهل',
     tag: 'بالمايكرويف',
-    image: 'https://images.pexels.com/photos/220407/pexels-photo-220407.jpeg?auto=compress&cs=tinysrgb&w=1000',
+    image: 'https://images.pexels.com/photos/291528/pexels-photo-291528.jpeg?auto=compress&cs=tinysrgb&w=1000',
     ingredients: [
       { name: 'دقيق', amount: '٤ ملاعق كبيرة' },
       { name: 'سكر', amount: 'ملعقتان كبيرتان' },
@@ -746,6 +809,54 @@ function useFavorites() {
   return { favorites, toggleFavorite };
 }
 
+function AuthControls() {
+  const { user, isLoaded } = useUser();
+  const { signOut } = useClerk();
+  const [, setLocation] = useLocation();
+
+  if (!isLoaded) {
+    return <span className="mk-auth-loading" aria-label="جار تحميل الحساب" />;
+  }
+
+  if (user) {
+    const displayName = user.firstName || user.emailAddresses[0]?.emailAddress || 'ضيفتنا';
+    return (
+      <div className="mk-auth-user">
+        <span className="mk-auth-greeting">أهلاً، {displayName}</span>
+        <button
+          className="mk-auth-button mk-auth-button-quiet"
+          type="button"
+          onClick={() => signOut({ redirectUrl: basePath || '/' })}
+          data-testid="button-sign-out"
+        >
+          تسجيل الخروج
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mk-auth-actions">
+      <button
+        className="mk-auth-button mk-auth-button-quiet"
+        type="button"
+        onClick={() => setLocation('/sign-in')}
+        data-testid="button-sign-in"
+      >
+        تسجيل الدخول
+      </button>
+      <button
+        className="mk-auth-button mk-auth-button-primary"
+        type="button"
+        onClick={() => setLocation('/sign-up')}
+        data-testid="button-sign-up"
+      >
+        إنشاء حساب
+      </button>
+    </div>
+  );
+}
+
 function Header({ onSearch, onFavorites }: { onSearch?: () => void; onFavorites?: () => void }) {
   const [location, setLocation] = useLocation();
   return (
@@ -769,6 +880,7 @@ function Header({ onSearch, onFavorites }: { onSearch?: () => void; onFavorites?
           <Bookmark size={16} />
           <span>دفتري</span>
         </button>
+        <AuthControls />
       </div>
     </header>
   );
@@ -803,6 +915,90 @@ function RecipeCard({ recipe, isFavorite, onFavorite, onOpen }: {
         <p className="mk-card-description">{recipe.description}</p>
       </div>
     </article>
+  );
+}
+
+function CookingAssistant() {
+  const { isLoaded, isSignedIn } = useAuth();
+  const [, setLocation] = useLocation();
+  const [question, setQuestion] = useState('');
+  const [answer, setAnswer] = useState('');
+  const [notice, setNotice] = useState('');
+  const [isAsking, setIsAsking] = useState(false);
+
+  const submitQuestion = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmedQuestion = question.trim();
+    if (!trimmedQuestion) {
+      setNotice('اكتبي سؤالك أولاً.');
+      return;
+    }
+
+    if (!isSignedIn) {
+      setNotice('لطرح سؤالك على مساعد مطبخنا، سجّلي الدخول أولاً.');
+      return;
+    }
+
+    setNotice('');
+    setAnswer('');
+    setIsAsking(true);
+    try {
+      const result = await askCookingAssistant({ question: trimmedQuestion });
+      setAnswer(result.answer);
+      setQuestion('');
+    } catch (error) {
+      const responseError = error as { data?: { error?: string }; message?: string };
+      setNotice(
+        responseError.data?.error ||
+          responseError.message ||
+          'تعذر الوصول إلى مساعد الطبخ الآن. حاولي مرة أخرى.',
+      );
+    } finally {
+      setIsAsking(false);
+    }
+  };
+
+  return (
+    <section className="mk-assistant" aria-labelledby="assistant-title">
+      <div className="mk-assistant-heading">
+        <div className="mk-assistant-icon"><Sparkles size={21} /></div>
+        <div>
+          <p className="mk-assistant-kicker">مساعد مطبخنا</p>
+          <h2 id="assistant-title">اسأليه عن أي طبخة</h2>
+          <p>بدائل للمكونات، أفكار سريعة، أو وصفة تناسب الموجود في مطبخك.</p>
+        </div>
+      </div>
+      <form className="mk-assistant-form" onSubmit={submitQuestion}>
+        <label className="sr-only" htmlFor="assistant-question">سؤال مساعد مطبخنا</label>
+        <input
+          id="assistant-question"
+          type="text"
+          value={question}
+          onChange={(event) => { setQuestion(event.target.value); setNotice(''); }}
+          placeholder="مثلاً: ماذا أطبخ بالدجاج والبطاطا؟"
+          disabled={isAsking || !isLoaded}
+          data-testid="input-ai-question"
+        />
+        <button type="submit" disabled={isAsking || !isLoaded} data-testid="button-ai-submit">
+          {isAsking ? 'يفكّر...' : 'اسألي المساعد'}
+        </button>
+      </form>
+      {!isSignedIn && isLoaded && (
+        <div className="mk-assistant-login" role="note">
+          <span>التصفح متاح للجميع، أما مساعد الذكاء الاصطناعي فيحتاج إلى تسجيل الدخول.</span>
+          <button type="button" onClick={() => setLocation('/sign-in')} data-testid="button-ai-sign-in">
+            تسجيل الدخول
+          </button>
+        </div>
+      )}
+      {notice && <p className="mk-assistant-notice" role="alert" data-testid="status-ai-notice">{notice}</p>}
+      {answer && (
+        <div className="mk-assistant-answer" role="status" data-testid="status-ai-answer">
+          <strong>إجابة مساعد مطبخنا</strong>
+          <p>{answer}</p>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -922,6 +1118,7 @@ function Home() {
           </div>
           <button className="mk-feature-action" onClick={() => { setCategory('عشاء'); setShowFavorites(false); setLocation('/'); document.getElementById('discover')?.scrollIntoView({ behavior: 'smooth' }); }} data-testid="button-discover-dinner">اكتشفي وصفات العشاء</button>
         </section>
+        <CookingAssistant />
         <footer className="mk-footer">
           <span>مطبخنا — وصفات تشبه البيت.</span>
           <span>نطبخها بحب، ونشاركها معك.</span>
@@ -1038,6 +1235,30 @@ function NotFound() {
   );
 }
 
+function SignInPage() {
+  return (
+    <div className="mk-auth-page">
+      <SignIn
+        routing="path"
+        path={`${basePath}/sign-in`}
+        signUpUrl={`${basePath}/sign-up`}
+      />
+    </div>
+  );
+}
+
+function SignUpPage() {
+  return (
+    <div className="mk-auth-page">
+      <SignUp
+        routing="path"
+        path={`${basePath}/sign-up`}
+        signInUrl={`${basePath}/sign-in`}
+      />
+    </div>
+  );
+}
+
 function Router() {
   return (
     // Keep a shared shell (sidebar, navbar) outside the boundary so it
@@ -1052,6 +1273,68 @@ function Router() {
   );
 }
 
+function ClerkQueryClientCacheInvalidator() {
+  const { addListener } = useClerk();
+  const previousUserId = useRef<string | null | undefined>(undefined);
+
+  useEffect(() => {
+    const unsubscribe = addListener(({ user }) => {
+      const userId = user?.id ?? null;
+      if (previousUserId.current !== undefined && previousUserId.current !== userId) {
+        queryClient.clear();
+      }
+      previousUserId.current = userId;
+    });
+    return unsubscribe;
+  }, [addListener]);
+
+  return null;
+}
+
+function ClerkProviderWithRoutes() {
+  const [, setLocation] = useLocation();
+
+  const stripBase = (path: string) => (
+    basePath && path.startsWith(basePath)
+      ? path.slice(basePath.length) || '/'
+      : path
+  );
+
+  return (
+    <ClerkProvider
+      publishableKey={clerkPubKey}
+      proxyUrl={clerkProxyUrl}
+      appearance={clerkAppearance}
+      signInUrl={`${basePath}/sign-in`}
+      signUpUrl={`${basePath}/sign-up`}
+      localization={{
+        signIn: {
+          start: {
+            title: 'أهلاً بعودتك',
+            subtitle: 'سجّلي الدخول لمتابعة مطبخنا',
+          },
+        },
+        signUp: {
+          start: {
+            title: 'أنشئي حسابك في مطبخنا',
+            subtitle: 'احفظي وصفاتك واسألي مساعد الطبخ',
+          },
+        },
+      }}
+      routerPush={(to) => setLocation(stripBase(to))}
+      routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
+    >
+      <ClerkQueryClientCacheInvalidator />
+      <Switch>
+        {/* The optional wildcard is required for Clerk OAuth callback paths. */}
+        <Route path="/sign-in/*?" component={SignInPage} />
+        <Route path="/sign-up/*?" component={SignUpPage} />
+        <Route component={Router} />
+      </Switch>
+    </ClerkProvider>
+  );
+}
+
 function RoutedErrorBoundary({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>;
@@ -1061,8 +1344,8 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-          <Router />
+        <WouterRouter base={basePath}>
+          <ClerkProviderWithRoutes />
         </WouterRouter>
         <Toaster />
       </TooltipProvider>
