@@ -60,6 +60,29 @@ router.post("/ai/ask", async (req, res) => {
     res.json({ answer });
   } catch (error) {
     logger.error({ err: error }, "AI cooking assistant request failed");
+
+    const openAiError = error as { status?: number; code?: string };
+    if (openAiError.status === 401) {
+      res.status(503).json({
+        error: "تعذر التحقق من مفتاح مساعد الطبخ. تأكدي من إعداد OPENAI_API_KEY في الخادم.",
+      });
+      return;
+    }
+
+    if (openAiError.code === "credit_balance_exhausted") {
+      res.status(503).json({
+        error: "مفتاح OpenAI مربوط بشكل صحيح، لكن رصيد OpenAI انتهى حالياً. أضيفي رصيداً إلى حساب OpenAI ثم حاولي مرة أخرى.",
+      });
+      return;
+    }
+
+    if (openAiError.status === 429) {
+      res.status(503).json({
+        error: "تم تجاوز حد الطلبات مؤقتاً. حاولي مرة أخرى بعد قليل.",
+      });
+      return;
+    }
+
     res.status(502).json({ error: "تعذر الوصول إلى مساعد الطبخ الآن. حاول مرة أخرى." });
   }
 });

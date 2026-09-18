@@ -263,6 +263,9 @@ button { cursor: pointer; }
   background: linear-gradient(135deg, hsl(var(--card)), hsl(var(--accent) / .14));
   box-shadow: var(--shadow-sm);
 }
+.mk-hero .mk-assistant { max-width: 530px; margin: 24px 0 0; padding: 20px 22px; }
+.mk-hero .mk-assistant h2 { font-size: 20px; }
+.mk-hero .mk-assistant-heading p:last-child { font-size: 12px; }
 .mk-assistant-heading { display: flex; align-items: flex-start; gap: 14px; }
 .mk-assistant-icon {
   width: 42px; height: 42px; flex: 0 0 auto; border-radius: 14px; display: grid; place-items: center;

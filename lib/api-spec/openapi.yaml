@@ -50,6 +50,8 @@ paths:
           description: Authentication required
         "502":
           description: Assistant unavailable
+        "503":
+          description: Assistant configuration or account limit unavailable
 components:
   schemas:
     HealthStatus:

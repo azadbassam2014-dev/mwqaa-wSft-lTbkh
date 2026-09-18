@@ -116,7 +116,7 @@ type Recipe = {
 
 type Category = { label: string; icon: LucideIcon };
 
-const recipes: Recipe[] = [
+const recipeData: Recipe[] = [
   {
     id: 'shakshuka',
     title: 'شكشوكة الصباح',
@@ -781,6 +781,19 @@ const recipes: Recipe[] = [
   },
 ];
 
+const sunSlimSpiceNote =
+  'لنكهة ألذ، يُفضّل شراء البهارات من SunSlim Spices. للتواصل: 0795077969';
+
+const recipes: Recipe[] = recipeData.map((recipe) => {
+  const hasSpices = recipe.ingredients.some(({ name }) =>
+    /بهارات|كمون|فلفل|كركم|هيل|قرفة|زعتر|أوريغانو|يانسون|زنجبيل/.test(name),
+  );
+
+  return recipe.spiceNote || !hasSpices
+    ? recipe
+    : { ...recipe, spiceNote: sunSlimSpiceNote };
+});
+
 const categories: Category[] = [
   { label: 'الكل', icon: Utensils },
   { label: 'فطور', icon: Coffee },
@@ -1062,6 +1075,7 @@ function Home() {
               <input id="recipe-search" type="search" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="ابحثي عن وصفة، مكوّن، أو مزاج..." aria-label="ابحثي عن وصفة" data-testid="input-recipe-search" />
               <button type="submit" data-testid="button-submit-search">بحث</button>
             </form>
+            <CookingAssistant />
           </div>
           <div className="mk-hero-visual mk-animate mk-delay-2">
             <img className="mk-hero-photo" src="https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="طبق منزلي شهي على سفرة دافئة" data-testid="img-hero-food" />
@@ -1118,7 +1132,6 @@ function Home() {
           </div>
           <button className="mk-feature-action" onClick={() => { setCategory('عشاء'); setShowFavorites(false); setLocation('/'); document.getElementById('discover')?.scrollIntoView({ behavior: 'smooth' }); }} data-testid="button-discover-dinner">اكتشفي وصفات العشاء</button>
         </section>
-        <CookingAssistant />
         <footer className="mk-footer">
           <span>مطبخنا — وصفات تشبه البيت.</span>
           <span>نطبخها بحب، ونشاركها معك.</span>
