@@ -1,9 +1,10 @@
 import { Router } from "express";
 import { getAuth } from "@clerk/express";
-import OpenAI from "openai";
 import { logger } from "../lib/logger";
 
 const router = Router();
+const geminiModel = "gemini-2.5-flash";
+const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`;
 
 const cookingSystemPrompt = `
 أنت مساعد طبخ عربي اسمه "مساعد مطبخنا".
@@ -34,24 +35,75 @@ router.post("/ai/ask", async (req, res) => {
     return;
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    res.status(503).json({ error: "مساعد الطبخ غير متاح حالياً." });
+    res.status(503).json({
+      error: "مساعد الطبخ غير متاح حالياً. أضيفي GEMINI_API_KEY إلى Secrets في الخادم.",
+    });
     return;
   }
 
   try {
-    const openai = new OpenAI({ apiKey });
-    const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      max_tokens: 900,
-      messages: [
-        { role: "system", content: cookingSystemPrompt },
-        { role: "user", content: question },
-      ],
+    const response = await fetch(`${geminiEndpoint}?key=${encodeURIComponent(apiKey)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: cookingSystemPrompt }],
+        },
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: question }],
+          },
+        ],
+        generationConfig: {
+          maxOutputTokens: 8192,
+          temperature: 0.7,
+        },
+      }),
     });
 
-    const answer = completion.choices[0]?.message?.content?.trim();
+    const payload = (await response.json()) as {
+      candidates?: Array<{
+        content?: { parts?: Array<{ text?: string }> };
+      }>;
+      error?: { code?: number; status?: string; message?: string };
+    };
+
+    if (!response.ok) {
+      logger.error(
+        {
+          status: response.status,
+          code: payload.error?.code,
+          providerStatus: payload.error?.status,
+          message: payload.error?.message,
+        },
+        "Gemini cooking assistant request failed",
+      );
+
+      if (response.status === 401 || response.status === 403) {
+        res.status(503).json({
+          error: "تعذر التحقق من مفتاح Gemini. تأكدي من إعداد GEMINI_API_KEY في Secrets.",
+        });
+        return;
+      }
+
+      if (response.status === 429) {
+        res.status(503).json({
+          error: "تم الوصول إلى حد الاستخدام المجاني في Gemini حالياً. حاولي مرة أخرى بعد قليل.",
+        });
+        return;
+      }
+
+      res.status(502).json({ error: "تعذر الوصول إلى مساعد الطبخ الآن. حاول مرة أخرى." });
+      return;
+    }
+
+    const answer = payload.candidates?.[0]?.content?.parts
+      ?.map((part) => part.text || "")
+      .join("")
+      .trim();
     if (!answer) {
       res.status(502).json({ error: "لم يصل رد من مساعد الطبخ. حاول مرة أخرى." });
       return;
@@ -59,30 +111,7 @@ router.post("/ai/ask", async (req, res) => {
 
     res.json({ answer });
   } catch (error) {
-    logger.error({ err: error }, "AI cooking assistant request failed");
-
-    const openAiError = error as { status?: number; code?: string };
-    if (openAiError.status === 401) {
-      res.status(503).json({
-        error: "تعذر التحقق من مفتاح مساعد الطبخ. تأكدي من إعداد OPENAI_API_KEY في الخادم.",
-      });
-      return;
-    }
-
-    if (openAiError.code === "credit_balance_exhausted") {
-      res.status(503).json({
-        error: "مفتاح OpenAI مربوط بشكل صحيح، لكن رصيد OpenAI انتهى حالياً. أضيفي رصيداً إلى حساب OpenAI ثم حاولي مرة أخرى.",
-      });
-      return;
-    }
-
-    if (openAiError.status === 429) {
-      res.status(503).json({
-        error: "تم تجاوز حد الطلبات مؤقتاً. حاولي مرة أخرى بعد قليل.",
-      });
-      return;
-    }
-
+    logger.error({ err: error }, "Gemini cooking assistant request failed");
     res.status(502).json({ error: "تعذر الوصول إلى مساعد الطبخ الآن. حاول مرة أخرى." });
   }
 });
