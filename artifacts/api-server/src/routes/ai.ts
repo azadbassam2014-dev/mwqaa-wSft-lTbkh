@@ -75,15 +75,14 @@ router.post("/ai/ask", async (req, res) => {
     };
 
     if (!response.ok) {
-      logger.error(
-        {
-          status: response.status,
-          code: payload.error?.code,
-          providerStatus: payload.error?.status,
-          message: payload.error?.message,
-        },
-        "Gemini cooking assistant request failed",
-      );
+      const providerError = {
+        status: response.status,
+        code: payload.error?.code,
+        providerStatus: payload.error?.status,
+        message: payload.error?.message,
+      };
+      console.error("[Gemini] API request failed:", providerError);
+      logger.error(providerError, "Gemini cooking assistant request failed");
 
       if (response.status === 401 || response.status === 403) {
         res.status(503).json({
@@ -119,14 +118,13 @@ router.post("/ai/ask", async (req, res) => {
       code?: number | string;
       message?: string;
     };
-    logger.error(
-      {
-        status: geminiError.status,
-        code: geminiError.code,
-        message: geminiError.message,
-      },
-      "Gemini cooking assistant request failed",
-    );
+    const exceptionDetails = {
+      status: geminiError.status,
+      code: geminiError.code,
+      message: geminiError.message || String(error),
+    };
+    console.error("[Gemini] Request exception:", exceptionDetails);
+    logger.error(exceptionDetails, "Gemini cooking assistant request failed");
 
     const status = Number(geminiError.status ?? geminiError.code);
     if (status === 401 || status === 403) {
