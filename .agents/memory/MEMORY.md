@@ -1,0 +1,1 @@
+- [Gemini model availability](gemini-model-availability.md) — validate `generateContent` access for the configured key; model listings can include models unavailable to new users.
