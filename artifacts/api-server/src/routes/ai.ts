@@ -3,7 +3,7 @@ import { getAuth } from "@clerk/express";
 import { logger } from "../lib/logger";
 
 const router = Router();
-const geminiModel = "gemini-1.5-flash";
+const geminiModel = "gemini-3.6-flash";
 const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`;
 
 const cookingSystemPrompt = `
