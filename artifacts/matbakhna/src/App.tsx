@@ -7,6 +7,8 @@ import { askCookingAssistant } from '@workspace/api-client-react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { InstallAppPrompt } from '@/components/install-app-prompt';
 import { GardeningPage } from '@/pages/gardening';
+import { NotebookPage } from '@/pages/notebook';
+import { cleanMarkdownForSpeech } from '@/lib/speech';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import {
@@ -895,9 +897,15 @@ function Header({ onSearch, onFavorites }: { onSearch?: () => void; onFavorites?
         <button className="mk-icon-btn" onClick={onSearch} data-testid="button-header-search" aria-label="البحث عن وصفة" title="ابحثي عن وصفة">
           <Search size={18} />
         </button>
-        <button className="mk-kitchen-link" onClick={() => setLocation('/')} data-testid="button-header-kitchen">
+        <button
+          className="mk-kitchen-link"
+          onClick={() => setLocation('/notebook')}
+          aria-label="فتح دفتر وصفاتي"
+          title="دفتر وصفاتي"
+          data-testid="button-header-kitchen"
+        >
           <Bookmark size={16} />
-          <span>دفتري</span>
+          <span>دفتر وصفاتي</span>
         </button>
         <AuthControls />
       </div>
@@ -994,12 +1002,20 @@ function CookingAssistant() {
     }
 
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(answer);
-    utterance.lang = 'ar';
-    utterance.rate = 0.94;
-    const arabicVoice = window.speechSynthesis
-      .getVoices()
-      .find((voice) => voice.lang.toLowerCase().startsWith('ar'));
+    const speechText = cleanMarkdownForSpeech(answer);
+    if (!speechText) {
+      setNotice('لا يوجد نص لقراءته.');
+      return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(speechText);
+    utterance.lang = 'ar-SA';
+    utterance.rate = 0.92;
+    utterance.volume = 1;
+    utterance.pitch = 1;
+    const voices = window.speechSynthesis.getVoices();
+    const arabicVoice = voices.find((voice) => voice.lang.toLowerCase() === 'ar-sa')
+      ?? voices.find((voice) => voice.lang.toLowerCase().startsWith('ar'));
     if (arabicVoice) utterance.voice = arabicVoice;
     utterance.onstart = () => setIsSpeaking(true);
     utterance.onend = () => setIsSpeaking(false);
@@ -1220,6 +1236,19 @@ function Gardening() {
   );
 }
 
+function Notebook() {
+  const [, setLocation] = useLocation();
+  return (
+    <div className="mk-app">
+      <Header
+        onSearch={() => setLocation('/')}
+        onFavorites={() => setLocation('/?favorites=1')}
+      />
+      <NotebookPage />
+    </div>
+  );
+}
+
 function RecipeDetail() {
   const { id } = useParams<{ id: string }>();
   const [, setLocation] = useLocation();
@@ -1357,6 +1386,7 @@ function Router() {
     <RoutedErrorBoundary>
       <Switch>
         <Route path="/" component={Home} />
+        <Route path="/notebook" component={Notebook} />
         <Route path="/gardening" component={Gardening} />
         <Route path="/recipe/:id" component={RecipeDetail} />
         <Route component={NotFound} />
