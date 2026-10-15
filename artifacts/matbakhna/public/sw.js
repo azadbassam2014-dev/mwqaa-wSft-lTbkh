@@ -8,6 +8,9 @@ const APP_SHELL = [
   '/pwa-icon-192.png',
   '/pwa-icon-512.png',
   '/pwa-icon-maskable-512.png',
+  '/gardening-carrot.jpg',
+  '/gardening-kiwi.jpg',
+  '/gardening-strawberries.jpg',
 ];
 
 self.addEventListener('install', (event) => {

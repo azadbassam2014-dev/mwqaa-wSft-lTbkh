@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { askCookingAssistant } from '@workspace/api-client-react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { InstallAppPrompt } from '@/components/install-app-prompt';
+import { GardeningPage } from '@/pages/gardening';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import {
@@ -23,6 +24,7 @@ import {
   Salad,
   Search,
   Share2,
+  Sprout,
   Sparkles,
   Soup,
   Utensils,
@@ -884,6 +886,7 @@ function Header({ onSearch, onFavorites }: { onSearch?: () => void; onFavorites?
       </Link>
       <nav className="mk-nav" aria-label="التنقل الرئيسي">
         <Link href="/" className={`mk-nav-link ${location === '/' ? 'active' : ''}`} data-testid="link-home">الرئيسية</Link>
+        <Link href="/gardening" className={`mk-nav-link ${location === '/gardening' ? 'active' : ''}`} data-testid="link-gardening"><Sprout size={16} /> الزراعة</Link>
         <button className="mk-nav-link" onClick={onFavorites} data-testid="button-header-favorites">وصفاتي المحفوظة</button>
       </nav>
       <div className="mk-header-actions">
@@ -1076,6 +1079,14 @@ function Home() {
               <input id="recipe-search" type="search" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="ابحثي عن وصفة، مكوّن، أو مزاج..." aria-label="ابحثي عن وصفة" data-testid="input-recipe-search" />
               <button type="submit" data-testid="button-submit-search">بحث</button>
             </form>
+            <Link href="/gardening" className="mk-garden-shortcut" data-testid="link-gardening-shortcut">
+              <span className="mk-garden-shortcut-icon"><Sprout size={20} /></span>
+              <span className="mk-garden-shortcut-copy">
+                <strong>الزراعة المنزلية</strong>
+                <small>ابدئي بتجربة زراعة الجزر</small>
+              </span>
+              <ArrowLeft className="mk-garden-shortcut-arrow" size={17} />
+            </Link>
             <CookingAssistant />
           </div>
           <div className="mk-hero-visual mk-animate mk-delay-2">
@@ -1139,6 +1150,19 @@ function Home() {
         </footer>
       </main>
       {toast && <div className="mk-toast" role="status" data-testid="status-favorite-toast">{toast}</div>}
+    </div>
+  );
+}
+
+function Gardening() {
+  const [, setLocation] = useLocation();
+  return (
+    <div className="mk-app">
+      <Header
+        onSearch={() => setLocation('/')}
+        onFavorites={() => setLocation('/?favorites=1')}
+      />
+      <GardeningPage />
     </div>
   );
 }
@@ -1280,6 +1304,7 @@ function Router() {
     <RoutedErrorBoundary>
       <Switch>
         <Route path="/" component={Home} />
+        <Route path="/gardening" component={Gardening} />
         <Route path="/recipe/:id" component={RecipeDetail} />
         <Route component={NotFound} />
       </Switch>
