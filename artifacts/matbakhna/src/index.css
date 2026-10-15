@@ -258,6 +258,37 @@ button { cursor: pointer; }
 .mk-toast { position: fixed; bottom: 24px; right: 24px; z-index: 20; background: hsl(var(--secondary)); color: hsl(var(--secondary-foreground)); padding: 13px 17px; border-radius: 12px; box-shadow: var(--shadow-md); font-size: 13px; animation: mk-rise .3s both; }
 @keyframes mk-pulse { 50% { opacity: .45; } }
 
+.mk-install-banner {
+  position: fixed; z-index: 50; right: 14px; left: 14px; bottom: calc(14px + env(safe-area-inset-bottom));
+  width: min(520px, calc(100% - 28px)); margin-inline: auto; padding: 15px;
+  border: 1px solid hsl(var(--border)); border-radius: 19px; background: hsl(var(--card));
+  box-shadow: 0 14px 40px rgba(56, 39, 23, .22); color: hsl(var(--foreground));
+  animation: mk-rise .3s both;
+}
+.mk-install-banner-main { display: flex; align-items: center; gap: 11px; }
+.mk-install-icon {
+  width: 42px; height: 42px; flex: 0 0 auto; display: grid; place-items: center;
+  border-radius: 13px; background: hsl(var(--primary)); color: hsl(var(--primary-foreground));
+}
+.mk-install-copy { flex: 1; min-width: 0; }
+.mk-install-copy strong { display: block; font-size: 14px; }
+.mk-install-copy p { margin: 4px 0 0; color: hsl(var(--muted-foreground)); font-size: 11px; line-height: 1.6; }
+.mk-install-close {
+  align-self: flex-start; width: 30px; height: 30px; flex: 0 0 auto; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: transparent; color: hsl(var(--muted-foreground));
+}
+.mk-install-close:hover { background: hsl(var(--muted)); color: hsl(var(--foreground)); }
+.mk-install-action {
+  width: 100%; margin-top: 12px; padding: 11px 14px; border: 0; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font-size: 13px; font-weight: 700;
+}
+.mk-install-action:hover { background: hsl(var(--secondary)); }
+.mk-install-instructions {
+  margin: 11px 2px 0; padding: 10px 12px; border-radius: 11px;
+  background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); font-size: 11px; line-height: 1.8;
+}
+
 .mk-assistant {
   margin: 0 0 72px; padding: 28px 30px; border: 1px solid hsl(var(--border)); border-radius: 24px;
   background: linear-gradient(135deg, hsl(var(--card)), hsl(var(--accent) / .14));

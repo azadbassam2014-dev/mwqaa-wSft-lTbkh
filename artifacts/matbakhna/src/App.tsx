@@ -5,6 +5,7 @@ import { shadcn } from '@clerk/themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { askCookingAssistant } from '@workspace/api-client-react';
 import { ErrorBoundary } from '@/components/error-boundary';
+import { InstallAppPrompt } from '@/components/install-app-prompt';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import {
@@ -1360,6 +1361,7 @@ function App() {
         <WouterRouter base={basePath}>
           <ClerkProviderWithRoutes />
         </WouterRouter>
+        <InstallAppPrompt />
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
