@@ -23,24 +23,50 @@ const STORAGE_KEY = 'ashal-tabkha-recipes-v1';
 type RecipeNote = {
   id: string;
   title: string;
-  content: string;
+  ingredients: string;
+  method: string;
   createdAt: string;
 };
 
 const recipeSchema = z.object({
   title: z.string().trim().min(1, 'اكتبي عنوان الوصفة أولاً.').max(100, 'العنوان طويل جداً؛ اختصريه قليلاً.'),
-  content: z.string().trim().min(1, 'أضيفي تفاصيل الوصفة قبل الحفظ.').max(30000, 'النص طويل جداً.'),
+  ingredients: z.string().trim().min(1, 'أضيفي مكونات الوصفة قبل الحفظ.').max(15000, 'قائمة المكونات طويلة جداً.'),
+  method: z.string().trim().min(1, 'أضيفي طريقة التحضير قبل الحفظ.').max(30000, 'طريقة التحضير طويلة جداً.'),
 });
 
 type RecipeFormValues = z.infer<typeof recipeSchema>;
 
-function isRecipeNote(value: unknown): value is RecipeNote {
-  if (!value || typeof value !== 'object') return false;
-  const candidate = value as Partial<RecipeNote>;
-  return typeof candidate.id === 'string'
-    && typeof candidate.title === 'string'
-    && typeof candidate.content === 'string'
-    && typeof candidate.createdAt === 'string';
+function normalizeRecipeNote(value: unknown): RecipeNote | null {
+  if (!value || typeof value !== 'object') return null;
+  const candidate = value as Record<string, unknown>;
+  if (
+    typeof candidate.id !== 'string'
+    || typeof candidate.title !== 'string'
+    || typeof candidate.createdAt !== 'string'
+  ) return null;
+
+  if (typeof candidate.ingredients === 'string' && typeof candidate.method === 'string') {
+    return {
+      id: candidate.id,
+      title: candidate.title,
+      ingredients: candidate.ingredients,
+      method: candidate.method,
+      createdAt: candidate.createdAt,
+    };
+  }
+
+  // Preserve recipes saved before ingredients and method became separate fields.
+  if (typeof candidate.content === 'string') {
+    return {
+      id: candidate.id,
+      title: candidate.title,
+      ingredients: '',
+      method: candidate.content,
+      createdAt: candidate.createdAt,
+    };
+  }
+
+  return null;
 }
 
 function readSavedRecipes(): { recipes: RecipeNote[]; malformed: boolean } {
@@ -49,7 +75,11 @@ function readSavedRecipes(): { recipes: RecipeNote[]; malformed: boolean } {
     if (raw === null) return { recipes: [], malformed: false };
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return { recipes: [], malformed: true };
-    return { recipes: parsed.filter(isRecipeNote), malformed: parsed.some((item) => !isRecipeNote(item)) };
+    const normalized = parsed.map(normalizeRecipeNote);
+    return {
+      recipes: normalized.filter((recipe): recipe is RecipeNote => recipe !== null),
+      malformed: normalized.some((recipe) => recipe === null),
+    };
   } catch {
     return { recipes: [], malformed: true };
   }
@@ -71,7 +101,7 @@ export function NotebookPage() {
 
   const form = useForm<RecipeFormValues>({
     resolver: zodResolver(recipeSchema),
-    defaultValues: { title: '', content: '' },
+    defaultValues: { title: '', ingredients: '', method: '' },
   });
 
   useEffect(() => {
@@ -99,13 +129,14 @@ export function NotebookPage() {
     const note: RecipeNote = {
       id: typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
       title: values.title.trim(),
-      content: values.content.trim(),
+      ingredients: values.ingredients.trim(),
+      method: values.method.trim(),
       createdAt: new Date().toISOString(),
     };
     const next = [note, ...recipes];
     if (!persist(next)) return;
     setSelectedId(note.id);
-    form.reset({ title: '', content: '' });
+    form.reset({ title: '', ingredients: '', method: '' });
     setNotice({ kind: 'success', text: 'حُفظت وصفتك في هذا الجهاز.' });
   }
 
@@ -180,7 +211,18 @@ export function NotebookPage() {
             <article className="mk-notebook-reading" aria-labelledby="selected-recipe-title" data-testid={`recipe-reading-${selectedRecipe.id}`}>
               <div className="mk-notebook-reading-meta"><Clock3 size={14} /> أُضيفت في {formatDate(selectedRecipe.createdAt)}</div>
               <h3 id="selected-recipe-title">{selectedRecipe.title}</h3>
-              <div className="mk-notebook-reading-content">{selectedRecipe.content}</div>
+              <div className="mk-notebook-reading-sections">
+                <section className="mk-notebook-reading-section" aria-labelledby="saved-recipe-ingredients">
+                  <h4 id="saved-recipe-ingredients" className="mk-notebook-reading-label">المكونات</h4>
+                  <div className="mk-notebook-reading-content">
+                    {selectedRecipe.ingredients || 'هذه الوصفة حُفظت قبل فصل المكونات عن الطريقة؛ ستجدين تفاصيلها القديمة ضمن طريقة التحضير.'}
+                  </div>
+                </section>
+                <section className="mk-notebook-reading-section" aria-labelledby="saved-recipe-method">
+                  <h4 id="saved-recipe-method" className="mk-notebook-reading-label">طريقة التحضير</h4>
+                  <div className="mk-notebook-reading-content">{selectedRecipe.method}</div>
+                </section>
+              </div>
               <div className="mk-notebook-reading-actions">
                 <button type="button" className="mk-notebook-delete-button" onClick={() => setDeleteTarget(selectedRecipe)} data-testid={`button-delete-recipe-${selectedRecipe.id}`}>
                   <Trash2 size={16} /> حذف الوصفة
@@ -194,7 +236,7 @@ export function NotebookPage() {
                   control={form.control}
                   name="title"
                   render={({ field }) => (
-                    <FormItem className="mk-notebook-field">
+                    <FormItem className="mk-notebook-field mk-notebook-ingredients-field">
                       <FormLabel className="mk-notebook-label">اسم الوصفة</FormLabel>
                       <FormControl>
                         <Input
@@ -213,22 +255,44 @@ export function NotebookPage() {
                 />
                 <FormField
                   control={form.control}
-                  name="content"
+                  name="ingredients"
                   render={({ field }) => (
                     <FormItem className="mk-notebook-field">
-                      <FormLabel className="mk-notebook-label">المقادير والطريقة</FormLabel>
+                      <FormLabel className="mk-notebook-label">المكونات</FormLabel>
                       <FormControl>
                         <textarea
                           {...field}
                           className="mk-notebook-textarea"
-                          placeholder={'اكتبي المقادير، ثم خطوات التحضير...\n\nلا بأس إن كانت الوصفة على طريقتك الخاصة.'}
-                          maxLength={30000}
-                          rows={9}
-                          data-testid="input-recipe-content"
+                          placeholder={'مثلاً: كوبان من الأرز، بصلة مفرومة، ملعقة زيت...'}
+                          maxLength={15000}
+                          rows={5}
+                          data-testid="input-recipe-ingredients"
                           disabled={!ready}
                         />
                       </FormControl>
-                      <FormDescription className="mk-notebook-field-hint">اكتبي كل ما تريدين تذكّره، من المقادير إلى لمستك الأخيرة.</FormDescription>
+                      <FormDescription className="mk-notebook-field-hint">اكتبي المقادير والكميات التي تحتاجينها.</FormDescription>
+                      <FormMessage className="mk-notebook-field-error" />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="method"
+                  render={({ field }) => (
+                    <FormItem className="mk-notebook-field">
+                      <FormLabel className="mk-notebook-label">طريقة التحضير</FormLabel>
+                      <FormControl>
+                        <textarea
+                          {...field}
+                          className="mk-notebook-textarea"
+                          placeholder={'اكتبي خطوات التحضير بالترتيب...\n\nمثلاً: سخّني الزيت، ثم أضيفي البصل وقلّبيه حتى يذبل.'}
+                          maxLength={30000}
+                          rows={8}
+                          data-testid="input-recipe-method"
+                          disabled={!ready}
+                        />
+                      </FormControl>
+                      <FormDescription className="mk-notebook-field-hint">رتّبي الخطوات لتسهيل الرجوع إليها أثناء الطبخ.</FormDescription>
                       <FormMessage className="mk-notebook-field-error" />
                     </FormItem>
                   )}
