@@ -1,1 +1,1 @@
-- [Gemini model availability](gemini-model-availability.md) — validate `generateContent` access for the configured key; model listings can include models unavailable to new users.
+- [Gemini model availability](gemini-model-availability.md) — check current deprecations; Gemini 1.5 Flash is shut down, so retries cannot fix its 404.

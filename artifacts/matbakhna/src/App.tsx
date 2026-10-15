@@ -29,6 +29,8 @@ import {
   Soup,
   Utensils,
   UsersRound,
+  Volume2,
+  VolumeX,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -942,6 +944,13 @@ function CookingAssistant() {
   const [answer, setAnswer] = useState('');
   const [notice, setNotice] = useState('');
   const [isAsking, setIsAsking] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+  useEffect(() => () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  }, []);
 
   const submitQuestion = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -957,22 +966,53 @@ function CookingAssistant() {
     }
 
     setNotice('');
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    setIsSpeaking(false);
     setAnswer('');
     setIsAsking(true);
     try {
       const result = await askCookingAssistant({ question: trimmedQuestion });
       setAnswer(result.answer);
       setQuestion('');
-    } catch (error) {
-      const responseError = error as { data?: { error?: string }; message?: string };
-      setNotice(
-        responseError.data?.error ||
-          responseError.message ||
-          'تعذر الوصول إلى مساعد الطبخ الآن. حاولي مرة أخرى.',
-      );
+    } catch {
+      setNotice('المساعد مشغول الآن. حاولي مرة أخرى بعد قليل.');
     } finally {
       setIsAsking(false);
     }
+  };
+
+  const toggleAnswerSpeech = () => {
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      setNotice('القراءة الصوتية غير مدعومة في هذا المتصفح.');
+      return;
+    }
+
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(answer);
+    utterance.lang = 'ar';
+    utterance.rate = 0.94;
+    const arabicVoice = window.speechSynthesis
+      .getVoices()
+      .find((voice) => voice.lang.toLowerCase().startsWith('ar'));
+    if (arabicVoice) utterance.voice = arabicVoice;
+    utterance.onstart = () => setIsSpeaking(true);
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = (event) => {
+      setIsSpeaking(false);
+      if (event.error !== 'canceled' && event.error !== 'interrupted') {
+        setNotice('تعذّرت القراءة الصوتية. تحققي من إعدادات الصوت في جهازك.');
+      }
+    };
+
+    setNotice('');
+    setIsSpeaking(true);
+    window.speechSynthesis.speak(utterance);
   };
 
   return (
@@ -1011,7 +1051,20 @@ function CookingAssistant() {
       {notice && <p className="mk-assistant-notice" role="alert" data-testid="status-ai-notice">{notice}</p>}
       {answer && (
         <div className="mk-assistant-answer" role="status" data-testid="status-ai-answer">
-          <strong>إجابة مساعد أسهل طبخة</strong>
+          <div className="mk-assistant-answer-head">
+            <strong>إجابة مساعد أسهل طبخة</strong>
+            <button
+              type="button"
+              className="mk-assistant-speak"
+              onClick={toggleAnswerSpeech}
+              aria-label={isSpeaking ? 'إيقاف القراءة الصوتية' : 'قراءة الإجابة بصوت عالٍ'}
+              aria-pressed={isSpeaking}
+              data-testid="button-ai-speak"
+            >
+              {isSpeaking ? <VolumeX size={17} /> : <Volume2 size={17} />}
+              <span>{isSpeaking ? 'إيقاف القراءة' : 'استمعي'}</span>
+            </button>
+          </div>
           <p>{answer}</p>
         </div>
       )}
