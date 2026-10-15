@@ -7,7 +7,7 @@ const geminiModel = "gemini-3.6-flash";
 const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`;
 
 const cookingSystemPrompt = `
-أنت مساعد طبخ عربي اسمه "مساعد مطبخنا".
+أنت مساعد طبخ عربي اسمه "مساعد أسهل طبخة".
 أجب باللغة العربية فقط، ولا تستخدم أي لغة أخرى، وبأسلوب واضح وودود ومختصر.
 ساعد المستخدم في الوصفات، المقادير، بدائل المكونات، طرق الطبخ، تنظيم وجبات الفطور والغداء والعشاء والحلويات.
 إذا كان السؤال بعيداً عن الطبخ، وضّح بلطف أنك مخصص لمساعدة الطبخ.
@@ -18,7 +18,7 @@ const cookingSystemPrompt = `
 router.post("/ai/ask", async (req, res) => {
   const auth = getAuth(req);
   if (!auth.userId) {
-    res.status(401).json({ error: "يجب تسجيل الدخول لاستخدام مساعد مطبخنا." });
+    res.status(401).json({ error: "يجب تسجيل الدخول لاستخدام مساعد أسهل طبخة." });
     return;
   }
 

@@ -874,10 +874,10 @@ function Header({ onSearch, onFavorites }: { onSearch?: () => void; onFavorites?
   const [location, setLocation] = useLocation();
   return (
     <header className="mk-header mk-shell">
-      <Link href="/" className="mk-brand" data-testid="link-brand-home" aria-label="العودة إلى مطبخنا">
+      <Link href="/" className="mk-brand" data-testid="link-brand-home" aria-label="العودة إلى أسهل طبخة">
         <span className="mk-brand-mark"><ChefHat size={23} strokeWidth={2.2} /></span>
         <span className="mk-brand-copy">
-          <span className="mk-brand-name">مطبخنا</span>
+          <span className="mk-brand-name">أسهل طبخة</span>
           <span className="mk-brand-caption">وصفات من القلب</span>
         </span>
       </Link>
@@ -948,7 +948,7 @@ function CookingAssistant() {
     }
 
     if (!isSignedIn) {
-      setNotice('لطرح سؤالك على مساعد مطبخنا، سجّلي الدخول أولاً.');
+      setNotice('لطرح سؤالك على مساعد أسهل طبخة، سجّلي الدخول أولاً.');
       return;
     }
 
@@ -976,13 +976,13 @@ function CookingAssistant() {
       <div className="mk-assistant-heading">
         <div className="mk-assistant-icon"><Sparkles size={21} /></div>
         <div>
-          <p className="mk-assistant-kicker">مساعد مطبخنا</p>
+          <p className="mk-assistant-kicker">مساعد أسهل طبخة</p>
           <h2 id="assistant-title">اسأليه عن أي طبخة</h2>
           <p>بدائل للمكونات، أفكار سريعة، أو وصفة تناسب الموجود في مطبخك.</p>
         </div>
       </div>
       <form className="mk-assistant-form" onSubmit={submitQuestion}>
-        <label className="sr-only" htmlFor="assistant-question">سؤال مساعد مطبخنا</label>
+        <label className="sr-only" htmlFor="assistant-question">سؤال مساعد أسهل طبخة</label>
         <input
           id="assistant-question"
           type="text"
@@ -1007,7 +1007,7 @@ function CookingAssistant() {
       {notice && <p className="mk-assistant-notice" role="alert" data-testid="status-ai-notice">{notice}</p>}
       {answer && (
         <div className="mk-assistant-answer" role="status" data-testid="status-ai-answer">
-          <strong>إجابة مساعد مطبخنا</strong>
+          <strong>إجابة مساعد أسهل طبخة</strong>
           <p>{answer}</p>
         </div>
       )}
@@ -1133,7 +1133,7 @@ function Home() {
           <button className="mk-feature-action" onClick={() => { setCategory('عشاء'); setShowFavorites(false); setLocation('/'); document.getElementById('discover')?.scrollIntoView({ behavior: 'smooth' }); }} data-testid="button-discover-dinner">اكتشفي وصفات العشاء</button>
         </section>
         <footer className="mk-footer">
-          <span>مطبخنا — وصفات تشبه البيت.</span>
+          <span>أسهل طبخة — وصفات تشبه البيت.</span>
           <span>نطبخها بحب، ونشاركها معك.</span>
         </footer>
       </main>
@@ -1324,12 +1324,12 @@ function ClerkProviderWithRoutes() {
         signIn: {
           start: {
             title: 'أهلاً بعودتك',
-            subtitle: 'سجّلي الدخول لمتابعة مطبخنا',
+            subtitle: 'سجّلي الدخول لمتابعة أسهل طبخة',
           },
         },
         signUp: {
           start: {
-            title: 'أنشئي حسابك في مطبخنا',
+            title: 'أنشئي حسابك في أسهل طبخة',
             subtitle: 'احفظي وصفاتك واسألي مساعد الطبخ',
           },
         },
