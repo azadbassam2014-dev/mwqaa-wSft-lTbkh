@@ -891,6 +891,7 @@ function Header({ onSearch, onFavorites }: { onSearch?: () => void; onFavorites?
       <nav className="mk-nav" aria-label="التنقل الرئيسي">
         <Link href="/" className={`mk-nav-link ${location === '/' ? 'active' : ''}`} data-testid="link-home">الرئيسية</Link>
         <Link href="/gardening" className={`mk-nav-link ${location === '/gardening' ? 'active' : ''}`} data-testid="link-gardening"><Sprout size={16} /> الزراعة</Link>
+        <Link href="/notebook" className={`mk-nav-link ${location === '/notebook' ? 'active' : ''}`} data-testid="link-notebook"><Bookmark size={16} /> دفتر وصفاتي</Link>
         <button className="mk-nav-link" onClick={onFavorites} data-testid="button-header-favorites">وصفاتي المحفوظة</button>
       </nav>
       <div className="mk-header-actions">

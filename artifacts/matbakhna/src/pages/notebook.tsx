@@ -236,7 +236,7 @@ export function NotebookPage() {
                   control={form.control}
                   name="title"
                   render={({ field }) => (
-                    <FormItem className="mk-notebook-field mk-notebook-ingredients-field">
+                    <FormItem className="mk-notebook-field">
                       <FormLabel className="mk-notebook-label">اسم الوصفة</FormLabel>
                       <FormControl>
                         <Input
@@ -257,7 +257,7 @@ export function NotebookPage() {
                   control={form.control}
                   name="ingredients"
                   render={({ field }) => (
-                    <FormItem className="mk-notebook-field">
+                    <FormItem className="mk-notebook-field mk-notebook-ingredients-field">
                       <FormLabel className="mk-notebook-label">المكونات</FormLabel>
                       <FormControl>
                         <textarea
