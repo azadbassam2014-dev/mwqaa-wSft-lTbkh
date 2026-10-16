@@ -21,3 +21,82 @@ export interface AiAnswer {
   answer: string;
 }
 
+export interface PremiumStatus {
+  isPremium: boolean;
+  isAdmin: boolean;
+  hasPendingPayment: boolean;
+  priceFils: number;
+  currency: string;
+  walletNumber: string;
+}
+
+export interface PremiumGardenStep {
+  title: string;
+  description: string;
+}
+
+export interface PremiumUpcomingPlant {
+  name: string;
+  image: string;
+  alt: string;
+}
+
+export interface PremiumGardeningContent {
+  carrotSteps: PremiumGardenStep[];
+  upcomingPlants: PremiumUpcomingPlant[];
+}
+
+export interface PremiumPaymentRequestInput {
+  /**
+     * @minLength 3
+     * @maxLength 120
+     */
+  transactionReference: string;
+}
+
+export type PremiumPaymentRequestStatus = typeof PremiumPaymentRequestStatus[keyof typeof PremiumPaymentRequestStatus];
+
+
+export const PremiumPaymentRequestStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export interface PremiumPaymentRequest {
+  id: number;
+  userId: string;
+  transactionReference: string;
+  amountFils: number;
+  currency: string;
+  status: PremiumPaymentRequestStatus;
+  createdAt: string;
+}
+
+export type PremiumPaymentDecisionDecision = typeof PremiumPaymentDecisionDecision[keyof typeof PremiumPaymentDecisionDecision];
+
+
+export const PremiumPaymentDecisionDecision = {
+  approve: 'approve',
+  reject: 'reject',
+} as const;
+
+export interface PremiumPaymentDecision {
+  decision: PremiumPaymentDecisionDecision;
+}
+
+export interface PremiumCommentInput {
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  content: string;
+}
+
+export interface PremiumComment {
+  id: number;
+  userId: string;
+  content: string;
+  createdAt: string;
+}
+

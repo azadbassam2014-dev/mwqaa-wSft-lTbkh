@@ -22,7 +22,14 @@ import type {
 import type {
   AiAnswer,
   AiQuestionInput,
-  HealthStatus
+  HealthStatus,
+  PremiumComment,
+  PremiumCommentInput,
+  PremiumGardeningContent,
+  PremiumPaymentDecision,
+  PremiumPaymentRequest,
+  PremiumPaymentRequestInput,
+  PremiumStatus
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -200,4 +207,526 @@ export const useAskCookingAssistant = <TError = ErrorType<void>,
       > => {
       return useMutation(getAskCookingAssistantMutationOptions(options));
     }
+
+export const getGetPremiumStatusUrl = () => {
+
+
+
+
+  return `/api/premium/status`
+}
+
+/**
+ * @summary Get the current user's Premium and payment status
+ */
+export const getPremiumStatus = async ( options?: Parameters<typeof customFetch>[1]): Promise<PremiumStatus> => {
+
+  return customFetch<PremiumStatus>(getGetPremiumStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPremiumStatusQueryKey = () => {
+    return [
+    `/api/premium/status`
+    ] as const;
+    }
+
+
+export const getGetPremiumStatusQueryOptions = <TData = Awaited<ReturnType<typeof getPremiumStatus>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPremiumStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPremiumStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPremiumStatus>>> = ({ signal }) => getPremiumStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPremiumStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPremiumStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getPremiumStatus>>>
+export type GetPremiumStatusQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get the current user's Premium and payment status
+ */
+
+export function useGetPremiumStatus<TData = Awaited<ReturnType<typeof getPremiumStatus>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPremiumStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPremiumStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPremiumGardeningContentUrl = () => {
+
+
+
+
+  return `/api/premium/gardening`
+}
+
+/**
+ * @summary Get gardening content for Premium members and the administrator
+ */
+export const getPremiumGardeningContent = async ( options?: Parameters<typeof customFetch>[1]): Promise<PremiumGardeningContent> => {
+
+  return customFetch<PremiumGardeningContent>(getGetPremiumGardeningContentUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPremiumGardeningContentQueryKey = () => {
+    return [
+    `/api/premium/gardening`
+    ] as const;
+    }
+
+
+export const getGetPremiumGardeningContentQueryOptions = <TData = Awaited<ReturnType<typeof getPremiumGardeningContent>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPremiumGardeningContent>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPremiumGardeningContentQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPremiumGardeningContent>>> = ({ signal }) => getPremiumGardeningContent({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPremiumGardeningContent>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPremiumGardeningContentQueryResult = NonNullable<Awaited<ReturnType<typeof getPremiumGardeningContent>>>
+export type GetPremiumGardeningContentQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get gardening content for Premium members and the administrator
+ */
+
+export function useGetPremiumGardeningContent<TData = Awaited<ReturnType<typeof getPremiumGardeningContent>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPremiumGardeningContent>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPremiumGardeningContentQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreatePremiumPaymentRequestUrl = () => {
+
+
+
+
+  return `/api/premium/payment-requests`
+}
+
+/**
+ * @summary Submit a Zain Cash transfer reference for manual review
+ */
+export const createPremiumPaymentRequest = async (premiumPaymentRequestInput: PremiumPaymentRequestInput, options?: Parameters<typeof customFetch>[1]): Promise<PremiumPaymentRequest> => {
+
+  return customFetch<PremiumPaymentRequest>(getCreatePremiumPaymentRequestUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(premiumPaymentRequestInput)
+  }
+);}
+
+
+
+
+
+export const getCreatePremiumPaymentRequestMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPremiumPaymentRequest>>, TError,{data: BodyType<PremiumPaymentRequestInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPremiumPaymentRequest>>, TError,{data: BodyType<PremiumPaymentRequestInput>}, TContext> => {
+
+const mutationKey = ['createPremiumPaymentRequest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPremiumPaymentRequest>>, {data: BodyType<PremiumPaymentRequestInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPremiumPaymentRequest(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePremiumPaymentRequestMutationResult = NonNullable<Awaited<ReturnType<typeof createPremiumPaymentRequest>>>
+    export type CreatePremiumPaymentRequestMutationBody = BodyType<PremiumPaymentRequestInput>
+    export type CreatePremiumPaymentRequestMutationError = ErrorType<void>
+
+    /**
+ * @summary Submit a Zain Cash transfer reference for manual review
+ */
+export const useCreatePremiumPaymentRequest = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPremiumPaymentRequest>>, TError,{data: BodyType<PremiumPaymentRequestInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPremiumPaymentRequest>>,
+        TError,
+        {data: BodyType<PremiumPaymentRequestInput>},
+        TContext
+      > => {
+      return useMutation(getCreatePremiumPaymentRequestMutationOptions(options));
+    }
+
+export const getListPremiumPaymentRequestsUrl = () => {
+
+
+
+
+  return `/api/premium/admin/payment-requests`
+}
+
+/**
+ * @summary List payment requests for the configured administrator
+ */
+export const listPremiumPaymentRequests = async ( options?: Parameters<typeof customFetch>[1]): Promise<PremiumPaymentRequest[]> => {
+
+  return customFetch<PremiumPaymentRequest[]>(getListPremiumPaymentRequestsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPremiumPaymentRequestsQueryKey = () => {
+    return [
+    `/api/premium/admin/payment-requests`
+    ] as const;
+    }
+
+
+export const getListPremiumPaymentRequestsQueryOptions = <TData = Awaited<ReturnType<typeof listPremiumPaymentRequests>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPremiumPaymentRequests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPremiumPaymentRequestsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPremiumPaymentRequests>>> = ({ signal }) => listPremiumPaymentRequests({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPremiumPaymentRequests>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPremiumPaymentRequestsQueryResult = NonNullable<Awaited<ReturnType<typeof listPremiumPaymentRequests>>>
+export type ListPremiumPaymentRequestsQueryError = ErrorType<void>
+
+
+/**
+ * @summary List payment requests for the configured administrator
+ */
+
+export function useListPremiumPaymentRequests<TData = Awaited<ReturnType<typeof listPremiumPaymentRequests>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPremiumPaymentRequests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPremiumPaymentRequestsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDecidePremiumPaymentRequestUrl = (id: number,) => {
+
+
+
+
+  return `/api/premium/admin/payment-requests/${id}`
+}
+
+/**
+ * @summary Approve or reject a pending payment request
+ */
+export const decidePremiumPaymentRequest = async (id: number,
+    premiumPaymentDecision: PremiumPaymentDecision, options?: Parameters<typeof customFetch>[1]): Promise<PremiumPaymentRequest> => {
+
+  return customFetch<PremiumPaymentRequest>(getDecidePremiumPaymentRequestUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(premiumPaymentDecision)
+  }
+);}
+
+
+
+
+
+export const getDecidePremiumPaymentRequestMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decidePremiumPaymentRequest>>, TError,{id: number;data: BodyType<PremiumPaymentDecision>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof decidePremiumPaymentRequest>>, TError,{id: number;data: BodyType<PremiumPaymentDecision>}, TContext> => {
+
+const mutationKey = ['decidePremiumPaymentRequest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof decidePremiumPaymentRequest>>, {id: number;data: BodyType<PremiumPaymentDecision>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  decidePremiumPaymentRequest(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DecidePremiumPaymentRequestMutationResult = NonNullable<Awaited<ReturnType<typeof decidePremiumPaymentRequest>>>
+    export type DecidePremiumPaymentRequestMutationBody = BodyType<PremiumPaymentDecision>
+    export type DecidePremiumPaymentRequestMutationError = ErrorType<void>
+
+    /**
+ * @summary Approve or reject a pending payment request
+ */
+export const useDecidePremiumPaymentRequest = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decidePremiumPaymentRequest>>, TError,{id: number;data: BodyType<PremiumPaymentDecision>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof decidePremiumPaymentRequest>>,
+        TError,
+        {id: number;data: BodyType<PremiumPaymentDecision>},
+        TContext
+      > => {
+      return useMutation(getDecidePremiumPaymentRequestMutationOptions(options));
+    }
+
+export const getCreatePremiumCommentUrl = () => {
+
+
+
+
+  return `/api/premium/comments`
+}
+
+/**
+ * @summary Post a comment as a Premium member
+ */
+export const createPremiumComment = async (premiumCommentInput: PremiumCommentInput, options?: Parameters<typeof customFetch>[1]): Promise<PremiumComment> => {
+
+  return customFetch<PremiumComment>(getCreatePremiumCommentUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(premiumCommentInput)
+  }
+);}
+
+
+
+
+
+export const getCreatePremiumCommentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPremiumComment>>, TError,{data: BodyType<PremiumCommentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPremiumComment>>, TError,{data: BodyType<PremiumCommentInput>}, TContext> => {
+
+const mutationKey = ['createPremiumComment'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPremiumComment>>, {data: BodyType<PremiumCommentInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPremiumComment(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePremiumCommentMutationResult = NonNullable<Awaited<ReturnType<typeof createPremiumComment>>>
+    export type CreatePremiumCommentMutationBody = BodyType<PremiumCommentInput>
+    export type CreatePremiumCommentMutationError = ErrorType<void>
+
+    /**
+ * @summary Post a comment as a Premium member
+ */
+export const useCreatePremiumComment = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPremiumComment>>, TError,{data: BodyType<PremiumCommentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPremiumComment>>,
+        TError,
+        {data: BodyType<PremiumCommentInput>},
+        TContext
+      > => {
+      return useMutation(getCreatePremiumCommentMutationOptions(options));
+    }
+
+export const getListPremiumCommentsUrl = () => {
+
+
+
+
+  return `/api/premium/admin/comments`
+}
+
+/**
+ * @summary List member comments for the configured administrator
+ */
+export const listPremiumComments = async ( options?: Parameters<typeof customFetch>[1]): Promise<PremiumComment[]> => {
+
+  return customFetch<PremiumComment[]>(getListPremiumCommentsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPremiumCommentsQueryKey = () => {
+    return [
+    `/api/premium/admin/comments`
+    ] as const;
+    }
+
+
+export const getListPremiumCommentsQueryOptions = <TData = Awaited<ReturnType<typeof listPremiumComments>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPremiumComments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPremiumCommentsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPremiumComments>>> = ({ signal }) => listPremiumComments({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPremiumComments>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPremiumCommentsQueryResult = NonNullable<Awaited<ReturnType<typeof listPremiumComments>>>
+export type ListPremiumCommentsQueryError = ErrorType<void>
+
+
+/**
+ * @summary List member comments for the configured administrator
+ */
+
+export function useListPremiumComments<TData = Awaited<ReturnType<typeof listPremiumComments>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPremiumComments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPremiumCommentsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 

@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: ai
     description: Cooking assistant operations
+  - name: premium
+    description: Premium access, payment review, and member comments
 paths:
   /healthz:
     get:
@@ -52,6 +54,155 @@ paths:
           description: Assistant unavailable
         "503":
           description: Assistant configuration or account limit unavailable
+  /premium/status:
+    get:
+      operationId: getPremiumStatus
+      tags: [premium]
+      summary: Get the current user's Premium and payment status
+      responses:
+        "200":
+          description: Premium access status and payment instructions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PremiumStatus"
+        "401":
+          description: Authentication required
+  /premium/gardening:
+    get:
+      operationId: getPremiumGardeningContent
+      tags: [premium]
+      summary: Get gardening content for Premium members and the administrator
+      responses:
+        "200":
+          description: Gardening content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PremiumGardeningContent"
+        "401":
+          description: Authentication required
+        "403":
+          description: Premium access required
+  /premium/payment-requests:
+    post:
+      operationId: createPremiumPaymentRequest
+      tags: [premium]
+      summary: Submit a Zain Cash transfer reference for manual review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PremiumPaymentRequestInput"
+      responses:
+        "201":
+          description: Payment request submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PremiumPaymentRequest"
+        "400":
+          description: Invalid transfer reference
+        "401":
+          description: Authentication required
+        "409":
+          description: Premium is already active or a request is pending
+  /premium/admin/payment-requests:
+    get:
+      operationId: listPremiumPaymentRequests
+      tags: [premium]
+      summary: List payment requests for the configured administrator
+      responses:
+        "200":
+          description: Payment requests, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PremiumPaymentRequest"
+        "401":
+          description: Authentication required
+        "403":
+          description: Administrator access required
+  /premium/admin/payment-requests/{id}:
+    patch:
+      operationId: decidePremiumPaymentRequest
+      tags: [premium]
+      summary: Approve or reject a pending payment request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+            multipleOf: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PremiumPaymentDecision"
+      responses:
+        "200":
+          description: Payment request reviewed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PremiumPaymentRequest"
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Administrator access required
+        "404":
+          description: Payment request not found
+        "409":
+          description: Payment request was already reviewed
+  /premium/comments:
+    post:
+      operationId: createPremiumComment
+      tags: [premium]
+      summary: Post a comment as a Premium member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PremiumCommentInput"
+      responses:
+        "201":
+          description: Comment posted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PremiumComment"
+        "400":
+          description: Invalid comment
+        "401":
+          description: Authentication required
+        "403":
+          description: Premium access required
+  /premium/admin/comments:
+    get:
+      operationId: listPremiumComments
+      tags: [premium]
+      summary: List member comments for the configured administrator
+      responses:
+        "200":
+          description: Member comments, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PremiumComment"
+        "401":
+          description: Authentication required
+        "403":
+          description: Administrator access required
 components:
   schemas:
     HealthStatus:
@@ -77,4 +228,137 @@ components:
           type: string
       required:
         - answer
+    PremiumStatus:
+      type: object
+      properties:
+        isPremium:
+          type: boolean
+        isAdmin:
+          type: boolean
+        hasPendingPayment:
+          type: boolean
+        priceFils:
+          type: number
+          multipleOf: 1
+        currency:
+          type: string
+        walletNumber:
+          type: string
+      required:
+        - isPremium
+        - isAdmin
+        - hasPendingPayment
+        - priceFils
+        - currency
+        - walletNumber
+    PremiumGardenStep:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+      required:
+        - title
+        - description
+    PremiumUpcomingPlant:
+      type: object
+      properties:
+        name:
+          type: string
+        image:
+          type: string
+        alt:
+          type: string
+      required:
+        - name
+        - image
+        - alt
+    PremiumGardeningContent:
+      type: object
+      properties:
+        carrotSteps:
+          type: array
+          items:
+            $ref: "#/components/schemas/PremiumGardenStep"
+        upcomingPlants:
+          type: array
+          items:
+            $ref: "#/components/schemas/PremiumUpcomingPlant"
+      required:
+        - carrotSteps
+        - upcomingPlants
+    PremiumPaymentRequestInput:
+      type: object
+      properties:
+        transactionReference:
+          type: string
+          minLength: 3
+          maxLength: 120
+      required:
+        - transactionReference
+    PremiumPaymentRequest:
+      type: object
+      properties:
+        id:
+          type: number
+          multipleOf: 1
+        userId:
+          type: string
+        transactionReference:
+          type: string
+        amountFils:
+          type: number
+          multipleOf: 1
+        currency:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - transactionReference
+        - amountFils
+        - currency
+        - status
+        - createdAt
+    PremiumPaymentDecision:
+      type: object
+      properties:
+        decision:
+          type: string
+          enum: [approve, reject]
+      required:
+        - decision
+    PremiumCommentInput:
+      type: object
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required:
+        - content
+    PremiumComment:
+      type: object
+      properties:
+        id:
+          type: number
+          multipleOf: 1
+        userId:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - content
+        - createdAt
 

@@ -33,3 +33,157 @@ export const AskCookingAssistantResponse = zod.object({
 })
 
 
+/**
+ * @summary Get the current user's Premium and payment status
+ */
+export const getPremiumStatusResponsePriceFilsMultipleOf = 1;
+
+
+
+export const GetPremiumStatusResponse = zod.object({
+  "isPremium": zod.boolean(),
+  "isAdmin": zod.boolean(),
+  "hasPendingPayment": zod.boolean(),
+  "priceFils": zod.number().multipleOf(getPremiumStatusResponsePriceFilsMultipleOf),
+  "currency": zod.string(),
+  "walletNumber": zod.string()
+})
+
+
+/**
+ * @summary Get gardening content for Premium members and the administrator
+ */
+export const GetPremiumGardeningContentResponse = zod.object({
+  "carrotSteps": zod.array(zod.object({
+  "title": zod.string(),
+  "description": zod.string()
+})),
+  "upcomingPlants": zod.array(zod.object({
+  "name": zod.string(),
+  "image": zod.string(),
+  "alt": zod.string()
+}))
+})
+
+
+/**
+ * @summary Submit a Zain Cash transfer reference for manual review
+ */
+export const createPremiumPaymentRequestBodyTransactionReferenceMin = 3;
+export const createPremiumPaymentRequestBodyTransactionReferenceMax = 120;
+
+
+
+export const CreatePremiumPaymentRequestBody = zod.object({
+  "transactionReference": zod.string().min(createPremiumPaymentRequestBodyTransactionReferenceMin).max(createPremiumPaymentRequestBodyTransactionReferenceMax)
+})
+
+export const createPremiumPaymentRequestResponseIdMultipleOf = 1;
+
+export const createPremiumPaymentRequestResponseAmountFilsMultipleOf = 1;
+
+
+
+export const CreatePremiumPaymentRequestResponse = zod.object({
+  "id": zod.number().multipleOf(createPremiumPaymentRequestResponseIdMultipleOf),
+  "userId": zod.string(),
+  "transactionReference": zod.string(),
+  "amountFils": zod.number().multipleOf(createPremiumPaymentRequestResponseAmountFilsMultipleOf),
+  "currency": zod.string(),
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List payment requests for the configured administrator
+ */
+export const listPremiumPaymentRequestsResponseIdMultipleOf = 1;
+
+export const listPremiumPaymentRequestsResponseAmountFilsMultipleOf = 1;
+
+
+
+export const ListPremiumPaymentRequestsResponseItem = zod.object({
+  "id": zod.number().multipleOf(listPremiumPaymentRequestsResponseIdMultipleOf),
+  "userId": zod.string(),
+  "transactionReference": zod.string(),
+  "amountFils": zod.number().multipleOf(listPremiumPaymentRequestsResponseAmountFilsMultipleOf),
+  "currency": zod.string(),
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "createdAt": zod.coerce.date()
+})
+export const ListPremiumPaymentRequestsResponse = zod.array(ListPremiumPaymentRequestsResponseItem)
+
+
+/**
+ * @summary Approve or reject a pending payment request
+ */
+export const decidePremiumPaymentRequestPathIdMultipleOf = 1;
+
+
+
+export const DecidePremiumPaymentRequestParams = zod.object({
+  "id": zod.coerce.number().multipleOf(decidePremiumPaymentRequestPathIdMultipleOf)
+})
+
+export const DecidePremiumPaymentRequestBody = zod.object({
+  "decision": zod.enum(['approve', 'reject'])
+})
+
+export const decidePremiumPaymentRequestResponseIdMultipleOf = 1;
+
+export const decidePremiumPaymentRequestResponseAmountFilsMultipleOf = 1;
+
+
+
+export const DecidePremiumPaymentRequestResponse = zod.object({
+  "id": zod.number().multipleOf(decidePremiumPaymentRequestResponseIdMultipleOf),
+  "userId": zod.string(),
+  "transactionReference": zod.string(),
+  "amountFils": zod.number().multipleOf(decidePremiumPaymentRequestResponseAmountFilsMultipleOf),
+  "currency": zod.string(),
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Post a comment as a Premium member
+ */
+export const createPremiumCommentBodyContentMax = 2000;
+
+
+
+export const CreatePremiumCommentBody = zod.object({
+  "content": zod.string().min(1).max(createPremiumCommentBodyContentMax)
+})
+
+export const createPremiumCommentResponseIdMultipleOf = 1;
+
+
+
+export const CreatePremiumCommentResponse = zod.object({
+  "id": zod.number().multipleOf(createPremiumCommentResponseIdMultipleOf),
+  "userId": zod.string(),
+  "content": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List member comments for the configured administrator
+ */
+export const listPremiumCommentsResponseIdMultipleOf = 1;
+
+
+
+export const ListPremiumCommentsResponseItem = zod.object({
+  "id": zod.number().multipleOf(listPremiumCommentsResponseIdMultipleOf),
+  "userId": zod.string(),
+  "content": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+export const ListPremiumCommentsResponse = zod.array(ListPremiumCommentsResponseItem)
+
+
