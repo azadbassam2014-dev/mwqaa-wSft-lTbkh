@@ -36,6 +36,40 @@ export interface MealCaloriesInput {
   /** @maxLength 1800000 */
   imageBase64?: string;
   imageMimeType?: MealCaloriesInputImageMimeType;
+  /**
+     * @minimum -840
+     * @maximum 840
+     */
+  timezoneOffsetMinutes?: number;
+}
+
+export interface CalorieUsage {
+  isPremium: boolean;
+  /** @minimum 0 */
+  photoUsed: number;
+  /** @minimum 0 */
+  textUsed: number;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  photoLimit: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  textLimit: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  photoRemaining: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  textRemaining: number | null;
+  usageDate: string;
 }
 
 export interface MealCaloriesEstimate {
@@ -56,6 +90,12 @@ export interface MealCaloriesEstimate {
   portion: string;
   /** @maxLength 400 */
   note: string;
+  usage: CalorieUsage;
+}
+
+export interface CalorieQuotaError {
+  error: string;
+  usage: CalorieUsage;
 }
 
 export interface PremiumStatus {
@@ -170,4 +210,12 @@ export interface PremiumComment {
   content: string;
   createdAt: string;
 }
+
+export type GetCalorieUsageParams = {
+/**
+ * @minimum -840
+ * @maximum 840
+ */
+timezoneOffsetMinutes?: number;
+};
 

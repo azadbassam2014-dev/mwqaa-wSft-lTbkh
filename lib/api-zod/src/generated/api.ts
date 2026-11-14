@@ -40,12 +40,17 @@ export const estimateMealCaloriesBodyMealDescriptionMax = 1200;
 
 export const estimateMealCaloriesBodyImageBase64Max = 1800000;
 
+export const estimateMealCaloriesBodyTimezoneOffsetMinutesMin = -840;
+export const estimateMealCaloriesBodyTimezoneOffsetMinutesMax = 840;
+export const estimateMealCaloriesBodyTimezoneOffsetMinutesMultipleOf = 1;
+
 
 
 export const EstimateMealCaloriesBody = zod.object({
   "mealDescription": zod.string().max(estimateMealCaloriesBodyMealDescriptionMax).optional(),
   "imageBase64": zod.string().max(estimateMealCaloriesBodyImageBase64Max).optional(),
-  "imageMimeType": zod.enum(['image/jpeg', 'image/png', 'image/webp']).optional()
+  "imageMimeType": zod.enum(['image/jpeg', 'image/png', 'image/webp']).optional(),
+  "timezoneOffsetMinutes": zod.number().min(estimateMealCaloriesBodyTimezoneOffsetMinutesMin).max(estimateMealCaloriesBodyTimezoneOffsetMinutesMax).multipleOf(estimateMealCaloriesBodyTimezoneOffsetMinutesMultipleOf).optional()
 })
 
 export const estimateMealCaloriesResponseFoodNameMax = 160;
@@ -57,13 +62,86 @@ export const estimateMealCaloriesResponsePortionMax = 240;
 
 export const estimateMealCaloriesResponseNoteMax = 400;
 
+export const estimateMealCaloriesResponseUsagePhotoUsedMin = 0;
+export const estimateMealCaloriesResponseUsagePhotoUsedMultipleOf = 1;
+
+export const estimateMealCaloriesResponseUsageTextUsedMin = 0;
+export const estimateMealCaloriesResponseUsageTextUsedMultipleOf = 1;
+
+export const estimateMealCaloriesResponseUsagePhotoLimitMin = 0;
+export const estimateMealCaloriesResponseUsagePhotoLimitMultipleOf = 1;
+
+export const estimateMealCaloriesResponseUsageTextLimitMin = 0;
+export const estimateMealCaloriesResponseUsageTextLimitMultipleOf = 1;
+
+export const estimateMealCaloriesResponseUsagePhotoRemainingMin = 0;
+export const estimateMealCaloriesResponseUsagePhotoRemainingMultipleOf = 1;
+
+export const estimateMealCaloriesResponseUsageTextRemainingMin = 0;
+export const estimateMealCaloriesResponseUsageTextRemainingMultipleOf = 1;
+
 
 
 export const EstimateMealCaloriesResponse = zod.object({
   "foodName": zod.string().min(1).max(estimateMealCaloriesResponseFoodNameMax),
   "calories": zod.number().min(1).max(estimateMealCaloriesResponseCaloriesMax).multipleOf(estimateMealCaloriesResponseCaloriesMultipleOf),
   "portion": zod.string().min(1).max(estimateMealCaloriesResponsePortionMax),
-  "note": zod.string().max(estimateMealCaloriesResponseNoteMax)
+  "note": zod.string().max(estimateMealCaloriesResponseNoteMax),
+  "usage": zod.object({
+  "isPremium": zod.boolean(),
+  "photoUsed": zod.number().min(estimateMealCaloriesResponseUsagePhotoUsedMin).multipleOf(estimateMealCaloriesResponseUsagePhotoUsedMultipleOf),
+  "textUsed": zod.number().min(estimateMealCaloriesResponseUsageTextUsedMin).multipleOf(estimateMealCaloriesResponseUsageTextUsedMultipleOf),
+  "photoLimit": zod.number().min(estimateMealCaloriesResponseUsagePhotoLimitMin).multipleOf(estimateMealCaloriesResponseUsagePhotoLimitMultipleOf).nullable(),
+  "textLimit": zod.number().min(estimateMealCaloriesResponseUsageTextLimitMin).multipleOf(estimateMealCaloriesResponseUsageTextLimitMultipleOf).nullable(),
+  "photoRemaining": zod.number().min(estimateMealCaloriesResponseUsagePhotoRemainingMin).multipleOf(estimateMealCaloriesResponseUsagePhotoRemainingMultipleOf).nullable(),
+  "textRemaining": zod.number().min(estimateMealCaloriesResponseUsageTextRemainingMin).multipleOf(estimateMealCaloriesResponseUsageTextRemainingMultipleOf).nullable(),
+  "usageDate": zod.string()
+})
+})
+
+
+/**
+ * @summary Get the authenticated user's daily calorie estimate limits
+ */
+export const getCalorieUsageQueryTimezoneOffsetMinutesMin = -840;
+export const getCalorieUsageQueryTimezoneOffsetMinutesMax = 840;
+export const getCalorieUsageQueryTimezoneOffsetMinutesMultipleOf = 1;
+
+
+
+export const GetCalorieUsageQueryParams = zod.object({
+  "timezoneOffsetMinutes": zod.coerce.number().min(getCalorieUsageQueryTimezoneOffsetMinutesMin).max(getCalorieUsageQueryTimezoneOffsetMinutesMax).multipleOf(getCalorieUsageQueryTimezoneOffsetMinutesMultipleOf).optional()
+})
+
+export const getCalorieUsageResponsePhotoUsedMin = 0;
+export const getCalorieUsageResponsePhotoUsedMultipleOf = 1;
+
+export const getCalorieUsageResponseTextUsedMin = 0;
+export const getCalorieUsageResponseTextUsedMultipleOf = 1;
+
+export const getCalorieUsageResponsePhotoLimitMin = 0;
+export const getCalorieUsageResponsePhotoLimitMultipleOf = 1;
+
+export const getCalorieUsageResponseTextLimitMin = 0;
+export const getCalorieUsageResponseTextLimitMultipleOf = 1;
+
+export const getCalorieUsageResponsePhotoRemainingMin = 0;
+export const getCalorieUsageResponsePhotoRemainingMultipleOf = 1;
+
+export const getCalorieUsageResponseTextRemainingMin = 0;
+export const getCalorieUsageResponseTextRemainingMultipleOf = 1;
+
+
+
+export const GetCalorieUsageResponse = zod.object({
+  "isPremium": zod.boolean(),
+  "photoUsed": zod.number().min(getCalorieUsageResponsePhotoUsedMin).multipleOf(getCalorieUsageResponsePhotoUsedMultipleOf),
+  "textUsed": zod.number().min(getCalorieUsageResponseTextUsedMin).multipleOf(getCalorieUsageResponseTextUsedMultipleOf),
+  "photoLimit": zod.number().min(getCalorieUsageResponsePhotoLimitMin).multipleOf(getCalorieUsageResponsePhotoLimitMultipleOf).nullable(),
+  "textLimit": zod.number().min(getCalorieUsageResponseTextLimitMin).multipleOf(getCalorieUsageResponseTextLimitMultipleOf).nullable(),
+  "photoRemaining": zod.number().min(getCalorieUsageResponsePhotoRemainingMin).multipleOf(getCalorieUsageResponsePhotoRemainingMultipleOf).nullable(),
+  "textRemaining": zod.number().min(getCalorieUsageResponseTextRemainingMin).multipleOf(getCalorieUsageResponseTextRemainingMultipleOf).nullable(),
+  "usageDate": zod.string()
 })
 
 

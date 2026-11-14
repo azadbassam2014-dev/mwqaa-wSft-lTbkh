@@ -13,4 +13,9 @@ export interface MealCaloriesInput {
   /** @maxLength 1800000 */
   imageBase64?: string;
   imageMimeType?: MealCaloriesInputImageMimeType;
+  /**
+     * @minimum -840
+     * @maximum 840
+     */
+  timezoneOffsetMinutes?: number;
 }

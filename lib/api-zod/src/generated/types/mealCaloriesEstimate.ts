@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { CalorieUsage } from './calorieUsage';
 
 export interface MealCaloriesEstimate {
   /**
@@ -24,4 +25,5 @@ export interface MealCaloriesEstimate {
   portion: string;
   /** @maxLength 400 */
   note: string;
+  usage: CalorieUsage;
 }

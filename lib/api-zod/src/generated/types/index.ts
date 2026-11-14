@@ -8,6 +8,9 @@
 
 export * from './aiAnswer';
 export * from './aiQuestionInput';
+export * from './calorieQuotaError';
+export * from './calorieUsage';
+export * from './getCalorieUsageParams';
 export * from './healthStatus';
 export * from './mealCaloriesEstimate';
 export * from './mealCaloriesInput';

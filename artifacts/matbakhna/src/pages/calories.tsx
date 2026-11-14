@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useUser } from '@clerk/react';
-import { useEstimateMealCalories } from '@workspace/api-client-react';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  getGetCalorieUsageQueryKey,
+  useEstimateMealCalories,
+  useGetCalorieUsage,
+} from '@workspace/api-client-react';
 import { Activity, AlertCircle, Camera, Check, Flame, Info, Leaf, LoaderCircle, Trash2, Utensils, X } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import './calories.css';
@@ -131,6 +136,17 @@ function formatCalories(value: number) {
 export function CaloriesPage() {
   const { isLoaded, isSignedIn } = useUser();
   const [, setLocation] = useLocation();
+  const queryClient = useQueryClient();
+  const timezoneOffsetMinutes = new Date().getTimezoneOffset();
+  const usageParams = { timezoneOffsetMinutes };
+  const usageQuery = useGetCalorieUsage(usageParams, {
+    query: {
+      queryKey: getGetCalorieUsageQueryKey(usageParams),
+      enabled: isLoaded && !!isSignedIn,
+      retry: false,
+      refetchOnWindowFocus: true,
+    },
+  });
   const mutation = useEstimateMealCalories();
   const [localData, setLocalData] = useState<LocalData>(readLocalData);
   const [profileDraft, setProfileDraft] = useState({
@@ -164,6 +180,10 @@ export function CaloriesPage() {
     const timer = window.setInterval(() => setToday(localDateKey()), 60_000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (isSignedIn) void usageQuery.refetch();
+  }, [today, isSignedIn, usageQuery.refetch]);
 
   useEffect(() => {
     return () => {
@@ -257,6 +277,17 @@ export function CaloriesPage() {
       return;
     }
     if (!isSignedIn) return;
+    const estimateKind = photoFile ? 'photo' : 'text';
+    const currentUsage = usageQuery.data;
+    if (currentUsage && !currentUsage.isPremium) {
+      const remaining = estimateKind === 'photo' ? currentUsage.photoRemaining : currentUsage.textRemaining;
+      if (remaining === 0) {
+        setEstimateError(estimateKind === 'photo'
+          ? 'استهلكت حد الصور المجاني اليوم. اشترك في Premium لمتابعة التقدير.'
+          : 'استهلكت حد الكتابة المجاني اليوم. اشترك في Premium لمتابعة التقدير.');
+        return;
+      }
+    }
     try {
       const imageBase64 = photoFile ? await compressToJpeg(photoFile) : undefined;
       if (imageBase64 && imageBase64.length > MAX_IMAGE_BASE64) throw new Error('تعذّر ضغط الصورة إلى الحجم المطلوب.');
@@ -264,16 +295,36 @@ export function CaloriesPage() {
         data: {
           ...(mealDescription ? { mealDescription } : {}),
           ...(imageBase64 ? { imageBase64, imageMimeType: 'image/jpeg' as const } : {}),
+          timezoneOffsetMinutes,
         },
       });
+      queryClient.setQueryData(
+        getGetCalorieUsageQueryKey(usageParams),
+        result.usage,
+      );
       addEntry(result.foodName, result.calories, result.portion);
       setEstimateNote(result.note);
       setDescription('');
       clearPhoto();
     } catch (error) {
       setEstimateError(getReadableError(error));
+      if ((error as { status?: number } | null)?.status === 429) {
+        await usageQuery.refetch();
+      }
     }
   }
+
+  const selectedQuotaRemaining = usageQuery.data?.isPremium
+    ? null
+    : photoFile
+      ? usageQuery.data?.photoRemaining
+      : usageQuery.data?.textRemaining;
+  const quotaBlocked = Boolean(
+    isSignedIn &&
+    usageQuery.data &&
+    !usageQuery.data.isPremium &&
+    selectedQuotaRemaining === 0,
+  );
 
   return (
     <main className="calorie-page" dir="rtl">
@@ -466,11 +517,48 @@ export function CaloriesPage() {
               )}
               {photoError && <p className="cal-form-error" role="alert" data-testid="status-photo-error">{photoError}</p>}
               {estimateError && <p className="cal-estimate-error" role="alert" data-testid="status-estimate-error"><AlertCircle size={15} /> {estimateError}</p>}
-              <button className="cal-action cal-estimate-button" type="submit" disabled={mutation.isPending || !isLoaded || !isSignedIn} data-testid="button-estimate-meal">
+              <div className="cal-quota-panel" aria-label="الحصة اليومية لتقدير الوجبات" data-testid="panel-daily-calorie-quota">
+                <div className="cal-quota-row">
+                  <span>تقديرات الصور</span>
+                  <strong data-testid="text-photo-quota">
+                    {!isLoaded || (isSignedIn && usageQuery.isLoading)
+                      ? 'جارٍ التحميل'
+                      : !isSignedIn
+                        ? 'سجّل الدخول لعرض الحصة'
+                        : usageQuery.data?.isPremium
+                          ? 'غير محدودة مع Premium'
+                          : usageQuery.data
+                            ? `${usageQuery.data.photoRemaining} من ${usageQuery.data.photoLimit} متبقية`
+                            : 'تعذّر تحميل الحصة'}
+                  </strong>
+                </div>
+                <div className="cal-quota-row">
+                  <span>تقديرات الكتابة</span>
+                  <strong data-testid="text-text-quota">
+                    {!isLoaded || (isSignedIn && usageQuery.isLoading)
+                      ? 'جارٍ التحميل'
+                      : !isSignedIn
+                        ? 'سجّل الدخول لعرض الحصة'
+                        : usageQuery.data?.isPremium
+                          ? 'غير محدودة مع Premium'
+                          : usageQuery.data
+                            ? `${usageQuery.data.textRemaining} من ${usageQuery.data.textLimit} متبقية`
+                            : 'تعذّر تحميل الحصة'}
+                  </strong>
+                </div>
+                <p>المجاني: 3 صور و4 تقديرات بالكتابة يومياً. إذا أرفقت صورة، يُحتسب الطلب من حصة الصور فقط.</p>
+              </div>
+              <button className="cal-action cal-estimate-button" type="submit" disabled={mutation.isPending || !isLoaded || !isSignedIn || usageQuery.isLoading || quotaBlocked} data-testid="button-estimate-meal">
                 {mutation.isPending
                   ? <span className="cal-estimating"><LoaderCircle size={17} /> جارٍ تقدير الوجبة...</span>
                   : <><Flame size={17} /> قدّر السعرات وأضف للسجل</>}
               </button>
+              {quotaBlocked && (
+                <div className="cal-quota-offer" role="alert" data-testid="status-quota-upgrade">
+                  <p>انتهت الحصة المجانية لهذا النوع اليوم. عضوية Premium تتيح تقديرات غير محدودة بعد تفعيلها.</p>
+                  <Link href="/gardening" data-testid="link-calorie-premium">اشترك في Premium</Link>
+                </div>
+              )}
               {isLoaded && !isSignedIn && (
                 <div className="cal-signin" data-testid="status-estimator-signin">
                   <p>لأن التقدير يستخدم مساعد Gemini، سجّل الدخول أولاً ثم عد إلى هنا لإضافة وجبتك.</p>

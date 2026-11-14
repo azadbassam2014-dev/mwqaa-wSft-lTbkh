@@ -1,15 +1,22 @@
 import { Router, type Request } from "express";
 import { getAuth } from "@clerk/express";
+import { and, eq, sql } from "drizzle-orm";
 import {
   EstimateMealCaloriesBody,
   EstimateMealCaloriesResponse,
+  GetCalorieUsageQueryParams,
+  GetCalorieUsageResponse,
 } from "@workspace/api-zod";
+import { calorieUsageTable, db, premiumMembersTable } from "@workspace/db";
+import { isConfiguredAdmin } from "../lib/premium-auth";
 
 const router = Router();
 const geminiModel = "gemini-3.5-flash-lite";
 const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`;
 const maxGeminiAttempts = 3;
 const retryableStatuses = new Set([408, 425, 429, 500, 502, 503, 504]);
+const photoDailyLimit = 3;
+const textDailyLimit = 4;
 
 type GeminiPayload = {
   candidates?: Array<{
@@ -46,6 +53,118 @@ const retryDelay = (response: Response, attempt: number) => {
 
   return Math.min(1400, 350 * 2 ** (attempt - 1));
 };
+
+function getUsageDate(timezoneOffsetMinutes: number): string {
+  const localNow = new Date(Date.now() - timezoneOffsetMinutes * 60_000);
+  return localNow.toISOString().slice(0, 10);
+}
+
+async function hasUnlimitedCalorieAccess(userId: string): Promise<boolean> {
+  const [member] = await db
+    .select({ userId: premiumMembersTable.userId })
+    .from(premiumMembersTable)
+    .where(eq(premiumMembersTable.userId, userId))
+    .limit(1);
+  if (member) return true;
+  return isConfiguredAdmin(userId);
+}
+
+async function readCalorieUsage(
+  userId: string,
+  usageDate: string,
+  isPremium: boolean,
+) {
+  const [usage] = await db
+    .select({
+      photoCount: calorieUsageTable.photoCount,
+      textCount: calorieUsageTable.textCount,
+    })
+    .from(calorieUsageTable)
+    .where(
+      and(
+        eq(calorieUsageTable.userId, userId),
+        eq(calorieUsageTable.usageDate, usageDate),
+      ),
+    )
+    .limit(1);
+  const photoUsed = usage?.photoCount ?? 0;
+  const textUsed = usage?.textCount ?? 0;
+
+  return GetCalorieUsageResponse.parse({
+    isPremium,
+    photoUsed,
+    textUsed,
+    photoLimit: isPremium ? null : photoDailyLimit,
+    textLimit: isPremium ? null : textDailyLimit,
+    photoRemaining: isPremium ? null : Math.max(0, photoDailyLimit - photoUsed),
+    textRemaining: isPremium ? null : Math.max(0, textDailyLimit - textUsed),
+    usageDate,
+  });
+}
+
+async function reserveFreeEstimate(
+  userId: string,
+  usageDate: string,
+  kind: "photo" | "text",
+): Promise<boolean> {
+  if (kind === "photo") {
+    const [reserved] = await db
+      .insert(calorieUsageTable)
+      .values({ userId, usageDate, photoCount: 1, textCount: 0 })
+      .onConflictDoUpdate({
+        target: [calorieUsageTable.userId, calorieUsageTable.usageDate],
+        set: {
+          photoCount: sql`${calorieUsageTable.photoCount} + 1`,
+          updatedAt: new Date(),
+        },
+        setWhere: sql`${calorieUsageTable.photoCount} < ${photoDailyLimit}`,
+      })
+      .returning({ userId: calorieUsageTable.userId });
+    return Boolean(reserved);
+  }
+
+  const [reserved] = await db
+    .insert(calorieUsageTable)
+    .values({ userId, usageDate, photoCount: 0, textCount: 1 })
+    .onConflictDoUpdate({
+      target: [calorieUsageTable.userId, calorieUsageTable.usageDate],
+      set: {
+        textCount: sql`${calorieUsageTable.textCount} + 1`,
+        updatedAt: new Date(),
+      },
+      setWhere: sql`${calorieUsageTable.textCount} < ${textDailyLimit}`,
+    })
+    .returning({ userId: calorieUsageTable.userId });
+  return Boolean(reserved);
+}
+
+async function releaseFreeEstimate(
+  userId: string,
+  usageDate: string,
+  kind: "photo" | "text",
+): Promise<void> {
+  const target = and(
+    eq(calorieUsageTable.userId, userId),
+    eq(calorieUsageTable.usageDate, usageDate),
+  );
+  if (kind === "photo") {
+    await db
+      .update(calorieUsageTable)
+      .set({
+        photoCount: sql`greatest(${calorieUsageTable.photoCount} - 1, 0)`,
+        updatedAt: new Date(),
+      })
+      .where(target);
+    return;
+  }
+  await db
+    .update(calorieUsageTable)
+    .set({
+      textCount: sql`greatest(${calorieUsageTable.textCount} - 1, 0)`,
+      updatedAt: new Date(),
+    })
+    .where(target);
+}
 
 async function generateGeminiText(
   req: Request,
@@ -302,6 +421,25 @@ const calorieSystemPrompt = `
 لا تقدّم تشخيصاً أو نصيحة علاجية أو حمية طبية. اذكر السعرات للحصة كلها لا لكل 100 غرام إلا إذا طلب المستخدم ذلك صراحة.
 `;
 
+router.get("/ai/calorie-usage", async (req, res): Promise<void> => {
+  const auth = getAuth(req);
+  if (!auth.userId) {
+    res.status(401).json({ error: "يجب تسجيل الدخول لعرض حصتك اليومية." });
+    return;
+  }
+
+  const parsed = GetCalorieUsageQueryParams.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: "إعداد المنطقة الزمنية غير صالح." });
+    return;
+  }
+
+  const timezoneOffsetMinutes = parsed.data.timezoneOffsetMinutes ?? 0;
+  const usageDate = getUsageDate(timezoneOffsetMinutes);
+  const isPremium = await hasUnlimitedCalorieAccess(auth.userId);
+  res.json(await readCalorieUsage(auth.userId, usageDate, isPremium));
+});
+
 router.post("/ai/estimate-calories", async (req, res): Promise<void> => {
   const auth = getAuth(req);
   if (!auth.userId) {
@@ -318,6 +456,7 @@ router.post("/ai/estimate-calories", async (req, res): Promise<void> => {
   const mealDescription = parsed.data.mealDescription?.trim() ?? "";
   const imageBase64 = parsed.data.imageBase64;
   const imageMimeType = parsed.data.imageMimeType;
+  const timezoneOffsetMinutes = parsed.data.timezoneOffsetMinutes ?? 0;
   if (!mealDescription && !imageBase64) {
     res.status(400).json({ error: "اكتب وصف الوجبة أو أرفق صورة لها." });
     return;
@@ -334,6 +473,27 @@ router.post("/ai/estimate-calories", async (req, res): Promise<void> => {
     res.status(400).json({ error: "أرفق صورة قبل تحديد نوعها." });
     return;
   }
+
+  const usageDate = getUsageDate(timezoneOffsetMinutes);
+  const isPremium = await hasUnlimitedCalorieAccess(auth.userId);
+  const estimateKind = imageBase64 ? "photo" : "text";
+  if (
+    !isPremium &&
+    !(await reserveFreeEstimate(auth.userId, usageDate, estimateKind))
+  ) {
+    const usage = await readCalorieUsage(auth.userId, usageDate, false);
+    const error = estimateKind === "photo"
+      ? "استهلكت حد الصور المجاني اليوم. اشترك في Premium للحصول على تقديرات غير محدودة."
+      : "استهلكت حد الكتابة المجاني اليوم. اشترك في Premium للحصول على تقديرات غير محدودة.";
+    res.status(429).json({ error, usage });
+    return;
+  }
+
+  const releaseQuota = async () => {
+    if (!isPremium) {
+      await releaseFreeEstimate(auth.userId!, usageDate, estimateKind);
+    }
+  };
 
   const parts: GeminiPart[] = [{
     text: mealDescription
@@ -352,6 +512,7 @@ router.post("/ai/estimate-calories", async (req, res): Promise<void> => {
   );
 
   if ("errorStatus" in result) {
+    await releaseQuota();
     if (result.missingKey) {
       res.status(503).json({ error: "تقدير السعرات غير متاح حالياً. حاولي مرة أخرى لاحقاً." });
       return;
@@ -363,9 +524,14 @@ router.post("/ai/estimate-calories", async (req, res): Promise<void> => {
   }
 
   try {
-    const estimate = EstimateMealCaloriesResponse.parse(JSON.parse(result.text));
-    res.json(estimate);
+    const estimate = EstimateMealCaloriesResponse
+      .omit({ usage: true })
+      .parse(JSON.parse(result.text));
+    const usage = await readCalorieUsage(auth.userId, usageDate, isPremium);
+    const response = EstimateMealCaloriesResponse.parse({ ...estimate, usage });
+    res.json(response);
   } catch (error) {
+    await releaseQuota();
     req.log.warn(
       { errorType: error instanceof Error ? error.name : typeof error },
       "Gemini returned an invalid calorie estimate",

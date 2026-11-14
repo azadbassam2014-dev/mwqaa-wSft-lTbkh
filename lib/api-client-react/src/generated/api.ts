@@ -22,6 +22,9 @@ import type {
 import type {
   AiAnswer,
   AiQuestionInput,
+  CalorieQuotaError,
+  CalorieUsage,
+  GetCalorieUsageParams,
   HealthStatus,
   MealCaloriesEstimate,
   MealCaloriesInput,
@@ -238,7 +241,7 @@ export const estimateMealCalories = async (mealCaloriesInput: MealCaloriesInput,
 
 
 
-export const getEstimateMealCaloriesMutationOptions = <TError = ErrorType<void>,
+export const getEstimateMealCaloriesMutationOptions = <TError = ErrorType<void | CalorieQuotaError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof estimateMealCalories>>, TError,{data: BodyType<MealCaloriesInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof estimateMealCalories>>, TError,{data: BodyType<MealCaloriesInput>}, TContext> => {
 
@@ -267,12 +270,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type EstimateMealCaloriesMutationResult = NonNullable<Awaited<ReturnType<typeof estimateMealCalories>>>
     export type EstimateMealCaloriesMutationBody = BodyType<MealCaloriesInput>
-    export type EstimateMealCaloriesMutationError = ErrorType<void>
+    export type EstimateMealCaloriesMutationError = ErrorType<void | CalorieQuotaError>
 
     /**
  * @summary Estimate calories for a meal description or image
  */
-export const useEstimateMealCalories = <TError = ErrorType<void>,
+export const useEstimateMealCalories = <TError = ErrorType<void | CalorieQuotaError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof estimateMealCalories>>, TError,{data: BodyType<MealCaloriesInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof estimateMealCalories>>,
@@ -282,6 +285,90 @@ export const useEstimateMealCalories = <TError = ErrorType<void>,
       > => {
       return useMutation(getEstimateMealCaloriesMutationOptions(options));
     }
+
+export const getGetCalorieUsageUrl = (params?: GetCalorieUsageParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/ai/calorie-usage?${stringifiedParams}` : `/api/ai/calorie-usage`
+}
+
+/**
+ * @summary Get the authenticated user's daily calorie estimate limits
+ */
+export const getCalorieUsage = async (params?: GetCalorieUsageParams, options?: Parameters<typeof customFetch>[1]): Promise<CalorieUsage> => {
+
+  return customFetch<CalorieUsage>(getGetCalorieUsageUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCalorieUsageQueryKey = (params?: GetCalorieUsageParams,) => {
+    return [
+    `/api/ai/calorie-usage`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetCalorieUsageQueryOptions = <TData = Awaited<ReturnType<typeof getCalorieUsage>>, TError = ErrorType<void>>(params?: GetCalorieUsageParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCalorieUsage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCalorieUsageQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCalorieUsage>>> = ({ signal }) => getCalorieUsage(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCalorieUsage>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCalorieUsageQueryResult = NonNullable<Awaited<ReturnType<typeof getCalorieUsage>>>
+export type GetCalorieUsageQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get the authenticated user's daily calorie estimate limits
+ */
+
+export function useGetCalorieUsage<TData = Awaited<ReturnType<typeof getCalorieUsage>>, TError = ErrorType<void>>(
+ params?: GetCalorieUsageParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCalorieUsage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCalorieUsageQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetPremiumStatusUrl = () => {
 

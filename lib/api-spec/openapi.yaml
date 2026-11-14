@@ -78,10 +78,41 @@ paths:
           description: Invalid meal description or image
         "401":
           description: Authentication required
+        "429":
+          description: Daily free estimate limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalorieQuotaError"
         "502":
           description: Assistant unavailable
         "503":
           description: Assistant configuration unavailable
+  /ai/calorie-usage:
+    get:
+      operationId: getCalorieUsage
+      tags: [ai]
+      summary: Get the authenticated user's daily calorie estimate limits
+      parameters:
+        - name: timezoneOffsetMinutes
+          in: query
+          required: false
+          schema:
+            type: number
+            multipleOf: 1
+            minimum: -840
+            maximum: 840
+      responses:
+        "200":
+          description: Daily usage and remaining estimates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalorieUsage"
+        "400":
+          description: Invalid timezone offset
+        "401":
+          description: Authentication required
   /premium/status:
     get:
       operationId: getPremiumStatus
@@ -317,6 +348,11 @@ components:
         imageMimeType:
           type: string
           enum: [image/jpeg, image/png, image/webp]
+        timezoneOffsetMinutes:
+          type: number
+          multipleOf: 1
+          minimum: -840
+          maximum: 840
     MealCaloriesEstimate:
       type: object
       properties:
@@ -336,7 +372,57 @@ components:
         note:
           type: string
           maxLength: 400
-      required: [foodName, calories, portion, note]
+        usage:
+          $ref: "#/components/schemas/CalorieUsage"
+      required: [foodName, calories, portion, note, usage]
+    CalorieUsage:
+      type: object
+      properties:
+        isPremium:
+          type: boolean
+        photoUsed:
+          type: number
+          multipleOf: 1
+          minimum: 0
+        textUsed:
+          type: number
+          multipleOf: 1
+          minimum: 0
+        photoLimit:
+          type: ["number", "null"]
+          multipleOf: 1
+          minimum: 0
+        textLimit:
+          type: ["number", "null"]
+          multipleOf: 1
+          minimum: 0
+        photoRemaining:
+          type: ["number", "null"]
+          multipleOf: 1
+          minimum: 0
+        textRemaining:
+          type: ["number", "null"]
+          multipleOf: 1
+          minimum: 0
+        usageDate:
+          type: string
+      required:
+        - isPremium
+        - photoUsed
+        - textUsed
+        - photoLimit
+        - textLimit
+        - photoRemaining
+        - textRemaining
+        - usageDate
+    CalorieQuotaError:
+      type: object
+      properties:
+        error:
+          type: string
+        usage:
+          $ref: "#/components/schemas/CalorieUsage"
+      required: [error, usage]
     PremiumStatus:
       type: object
       properties:
