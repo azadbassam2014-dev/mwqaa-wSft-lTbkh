@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useUser } from '@clerk/react';
 import { Link } from 'wouter';
@@ -12,13 +12,22 @@ import {
   useCreatePremiumPaymentRequest,
   useGetPremiumGardeningContent,
   useGetPremiumStatus,
+  useRequestUploadUrl,
 } from '@workspace/api-client-react';
 
 const assetUrl = (fileName: string) => `${import.meta.env.BASE_URL}${fileName}`;
 
 function formatAmount(amountFils: number, currency: string) {
-  return new Intl.NumberFormat('ar', { style: 'currency', currency }).format(amountFils / 100);
+  return new Intl.NumberFormat('ar', {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amountFils / 1000);
 }
+
+const maxReceiptSize = 5 * 1024 * 1024;
+const allowedReceiptTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
 function errorStatus(error: unknown) {
   const candidate = error as { status?: number; response?: { status?: number } } | undefined;
@@ -35,27 +44,76 @@ export function GardeningPage() {
     query: { queryKey: getGetPremiumGardeningContentQueryKey(), enabled: canSeeContent, retry: false },
   });
   const submitPayment = useCreatePremiumPaymentRequest();
+  const requestUpload = useRequestUploadUrl();
   const postComment = useCreatePremiumComment();
   const [reference, setReference] = useState('');
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  const [proofPreview, setProofPreview] = useState<string | null>(null);
+  const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
   const [comment, setComment] = useState('');
   const [notice, setNotice] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
 
-  async function handlePayment(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (reference.trim().length < 3) {
-      setNotice({ kind: 'error', text: 'أدخلي رقم العملية كما يظهر في إيصال التحويل.' });
+  useEffect(() => {
+    if (!proofFile) {
+      setProofPreview(null);
       return;
     }
+    const previewUrl = URL.createObjectURL(proofFile);
+    setProofPreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [proofFile]);
+
+  async function handlePayment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const cleanReference = reference.trim();
+    if (!cleanReference && !proofFile) {
+      setNotice({ kind: 'error', text: 'أدخلي رقم العملية أو أرفقي صورة إشعار التحويل.' });
+      return;
+    }
+    if (cleanReference && cleanReference.length < 3) {
+      setNotice({ kind: 'error', text: 'يجب أن يتكوّن رقم العملية من ٣ أحرف على الأقل.' });
+      return;
+    }
+    if (proofFile && (!allowedReceiptTypes.includes(proofFile.type) || proofFile.size > maxReceiptSize)) {
+      setNotice({ kind: 'error', text: 'اختاري صورة JPG أو PNG أو WebP لا يتجاوز حجمها ٥ ميغابايت.' });
+      return;
+    }
+    setIsSubmittingPayment(true);
     try {
-      await submitPayment.mutateAsync({ data: { transactionReference: reference.trim() } });
+      let proofObjectPath: string | undefined;
+      if (proofFile) {
+        const upload = await requestUpload.mutateAsync({
+          data: {
+            name: proofFile.name,
+            size: proofFile.size,
+            contentType: proofFile.type as 'image/jpeg' | 'image/png' | 'image/webp',
+          },
+        });
+        const uploaded = await fetch(upload.uploadURL, {
+          method: 'PUT',
+          headers: { 'Content-Type': proofFile.type },
+          body: proofFile,
+        });
+        if (!uploaded.ok) throw new Error('Receipt upload failed');
+        proofObjectPath = upload.objectPath;
+      }
+      await submitPayment.mutateAsync({
+        data: {
+          ...(cleanReference ? { transactionReference: cleanReference } : {}),
+          ...(proofObjectPath ? { proofObjectPath } : {}),
+        },
+      });
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: getGetPremiumStatusQueryKey() }),
         queryClient.invalidateQueries({ queryKey: getListPremiumPaymentRequestsQueryKey() }),
       ]);
       setReference('');
-      setNotice({ kind: 'success', text: 'وصل رقم العملية للمراجعة. يبقى المحتوى مقفلاً إلى أن تتم الموافقة.' });
+      setProofFile(null);
+      setNotice({ kind: 'success', text: 'وصل إثبات التحويل للمراجعة. يبقى المحتوى مقفلاً إلى أن تتم الموافقة.' });
     } catch (error) {
-      setNotice({ kind: 'error', text: errorStatus(error) === 401 ? 'سجّلي الدخول لإرسال طلب التفعيل.' : 'تعذّر إرسال الطلب الآن. تحققي من الرقم وحاولي مجدداً.' });
+      setNotice({ kind: 'error', text: errorStatus(error) === 401 ? 'سجّلي الدخول لإرسال طلب التفعيل.' : 'تعذّر إرسال الطلب الآن. تحققي من الصورة أو الرقم وحاولي مجدداً.' });
+    } finally {
+      setIsSubmittingPayment(false);
     }
   }
 
@@ -152,7 +210,7 @@ export function GardeningPage() {
             </>
           )}
         </>
-      ) : statusForbidden || statusQuery.isError ? (
+      ) : statusForbidden || (statusQuery.isError && !signedOut) ? (
         <section className="mk-premium-gate" data-testid="gate-premium-error">
           <span className="mk-gate-icon"><CircleAlert size={24} /></span><p className="mk-gate-eyebrow">حسابك أولاً</p><h2>تعذّر التحقق من العضوية</h2>
           <p>حاولي تحديث الحالة. لا نعرض محتوى الزراعة قبل التأكد من صلاحية الوصول.</p>
@@ -162,6 +220,7 @@ export function GardeningPage() {
         <section className="mk-premium-gate" data-testid="gate-sign-in">
           <span className="mk-gate-icon"><LockKeyhole size={24} /></span><p className="mk-gate-eyebrow">زاوية للأعضاء</p><h2>تسجيل الدخول يفتح لكِ الطريق</h2>
           <p>سجّلي الدخول أولاً لمعرفة حالة عضويتك وطلب الوصول إلى تجارب الزراعة.</p>
+          <Link href="/sign-in" className="mk-premium-primary" data-testid="link-garden-sign-in">تسجيل الدخول</Link>
           <p className="mk-gate-footnote">بعد تسجيل الدخول، عودي إلى هذه الصفحة لمتابعة طلبك.</p>
         </section>
       ) : (
@@ -179,16 +238,47 @@ export function GardeningPage() {
                 <h3>تحويل يدوي عبر زين كاش</h3>
                 <ol>
                   <li>حوّلي المبلغ من محفظتكِ أنتِ إلى رقم المحفظة الموضّح أدناه، خارج هذا الموقع.</li>
-                  <li>احتفظي برقم العملية من إيصال التحويل وأدخليه في النموذج.</li>
+                  <li>أرفقي صورة إشعار التحويل أو اكتبي رقم العملية كما يظهر في الإيصال.</li>
                   <li>يراجع المشرف التحويل يدوياً؛ لا يُخصم أي مبلغ من الموقع ولا يُفتح الوصول فور الإرسال.</li>
                 </ol>
                 <div className="mk-wallet-number"><span>رقم محفظة زين كاش</span><strong dir="ltr" data-testid="text-zain-wallet">{status!.walletNumber}</strong></div>
               </div>
               <form className="mk-payment-form" onSubmit={handlePayment}>
-                <label htmlFor="transaction-reference">رقم العملية</label>
-                <input id="transaction-reference" type="text" value={reference} onChange={(event) => setReference(event.target.value)} minLength={3} maxLength={120} required autoComplete="off" placeholder="أدخلي رقم العملية من الإيصال" data-testid="input-transaction-reference" aria-label="رقم عملية التحويل" />
-                <button className="mk-premium-primary" type="submit" disabled={submitPayment.isPending} data-testid="button-submit-payment-request" aria-label="إرسال رقم العملية للمراجعة">
-                  {submitPayment.isPending ? 'جارٍ إرسال الطلب' : 'أرسلي الرقم للمراجعة'}
+                <label htmlFor="transaction-reference">رقم العملية (اختياري إذا أرفقتِ صورة)</label>
+                <input id="transaction-reference" type="text" value={reference} onChange={(event) => setReference(event.target.value)} maxLength={120} autoComplete="off" placeholder="أدخلي رقم العملية من الإيصال" data-testid="input-transaction-reference" aria-label="رقم عملية التحويل" />
+                <span className="mk-payment-or" aria-hidden="true">أو أرفقي صورة الإشعار</span>
+                <input
+                  className="mk-receipt-file-input"
+                  id="receipt-image"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(event) => {
+                    const fileInput = event.currentTarget;
+                    const selected = fileInput.files?.[0] ?? null;
+                    setProofFile(selected);
+                    fileInput.value = '';
+                    if (selected && (!allowedReceiptTypes.includes(selected.type) || selected.size > maxReceiptSize)) {
+                      setNotice({ kind: 'error', text: 'اختاري صورة JPG أو PNG أو WebP لا يتجاوز حجمها ٥ ميغابايت.' });
+                    } else {
+                      setNotice(null);
+                    }
+                  }}
+                  data-testid="input-receipt-image"
+                  aria-label="اختيار صورة إشعار التحويل"
+                />
+                <label className="mk-receipt-picker" htmlFor="receipt-image">
+                  <span>{proofFile ? 'تغيير صورة الإشعار' : 'اختيار صورة الإشعار'}</span>
+                  <small>JPG أو PNG أو WebP — حتى ٥ ميغابايت</small>
+                </label>
+                {proofFile && (
+                  <div className="mk-receipt-preview" data-testid="preview-receipt-image">
+                    {proofPreview && <img src={proofPreview} alt="معاينة صورة إشعار التحويل" />}
+                    <span>{proofFile.name}</span>
+                    <button type="button" onClick={() => setProofFile(null)} aria-label="إزالة صورة الإشعار">إزالة</button>
+                  </div>
+                )}
+                <button className="mk-premium-primary" type="submit" disabled={isSubmittingPayment || submitPayment.isPending || requestUpload.isPending} data-testid="button-submit-payment-request" aria-label="إرسال إثبات التحويل للمراجعة">
+                  {isSubmittingPayment || submitPayment.isPending || requestUpload.isPending ? 'جارٍ إرسال الطلب' : 'إرسال للمراجعة'}
                 </button>
               </form>
             </>

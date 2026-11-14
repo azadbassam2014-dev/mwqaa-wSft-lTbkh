@@ -23,7 +23,8 @@ export const premiumPaymentRequestsTable = pgTable(
   {
     id: serial("id").primaryKey(),
     userId: text("user_id").notNull(),
-    transactionReference: text("transaction_reference").notNull(),
+    transactionReference: text("transaction_reference"),
+    proofObjectPath: text("proof_object_path"),
     amountFils: integer("amount_fils").notNull(),
     currency: text("currency").notNull().default("JOD"),
     status: premiumPaymentStatus("status").notNull().default("pending"),

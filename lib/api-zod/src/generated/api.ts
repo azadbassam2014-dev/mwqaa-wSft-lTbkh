@@ -67,15 +67,17 @@ export const GetPremiumGardeningContentResponse = zod.object({
 
 
 /**
- * @summary Submit a Zain Cash transfer reference for manual review
+ * @summary Submit a Zain Cash transfer reference or proof image for review
  */
 export const createPremiumPaymentRequestBodyTransactionReferenceMin = 3;
 export const createPremiumPaymentRequestBodyTransactionReferenceMax = 120;
 
 
 
+
 export const CreatePremiumPaymentRequestBody = zod.object({
-  "transactionReference": zod.string().min(createPremiumPaymentRequestBodyTransactionReferenceMin).max(createPremiumPaymentRequestBodyTransactionReferenceMax)
+  "transactionReference": zod.string().min(createPremiumPaymentRequestBodyTransactionReferenceMin).max(createPremiumPaymentRequestBodyTransactionReferenceMax).optional(),
+  "proofObjectPath": zod.string().min(1).optional()
 })
 
 export const createPremiumPaymentRequestResponseIdMultipleOf = 1;
@@ -87,7 +89,8 @@ export const createPremiumPaymentRequestResponseAmountFilsMultipleOf = 1;
 export const CreatePremiumPaymentRequestResponse = zod.object({
   "id": zod.number().multipleOf(createPremiumPaymentRequestResponseIdMultipleOf),
   "userId": zod.string(),
-  "transactionReference": zod.string(),
+  "transactionReference": zod.string().nullable(),
+  "proofObjectPath": zod.string().nullable(),
   "amountFils": zod.number().multipleOf(createPremiumPaymentRequestResponseAmountFilsMultipleOf),
   "currency": zod.string(),
   "status": zod.enum(['pending', 'approved', 'rejected']),
@@ -107,7 +110,8 @@ export const listPremiumPaymentRequestsResponseAmountFilsMultipleOf = 1;
 export const ListPremiumPaymentRequestsResponseItem = zod.object({
   "id": zod.number().multipleOf(listPremiumPaymentRequestsResponseIdMultipleOf),
   "userId": zod.string(),
-  "transactionReference": zod.string(),
+  "transactionReference": zod.string().nullable(),
+  "proofObjectPath": zod.string().nullable(),
   "amountFils": zod.number().multipleOf(listPremiumPaymentRequestsResponseAmountFilsMultipleOf),
   "currency": zod.string(),
   "status": zod.enum(['pending', 'approved', 'rejected']),
@@ -140,7 +144,8 @@ export const decidePremiumPaymentRequestResponseAmountFilsMultipleOf = 1;
 export const DecidePremiumPaymentRequestResponse = zod.object({
   "id": zod.number().multipleOf(decidePremiumPaymentRequestResponseIdMultipleOf),
   "userId": zod.string(),
-  "transactionReference": zod.string(),
+  "transactionReference": zod.string().nullable(),
+  "proofObjectPath": zod.string().nullable(),
   "amountFils": zod.number().multipleOf(decidePremiumPaymentRequestResponseAmountFilsMultipleOf),
   "currency": zod.string(),
   "status": zod.enum(['pending', 'approved', 'rejected']),
@@ -185,5 +190,49 @@ export const ListPremiumCommentsResponseItem = zod.object({
   "createdAt": zod.coerce.date()
 })
 export const ListPremiumCommentsResponse = zod.array(ListPremiumCommentsResponseItem)
+
+
+/**
+ * @summary Request a private upload URL for a payment proof image
+ */
+export const requestUploadUrlBodyNameMax = 255;
+
+export const requestUploadUrlBodySizeMax = 5242880;
+export const requestUploadUrlBodySizeMultipleOf = 1;
+
+
+
+export const RequestUploadUrlBody = zod.object({
+  "name": zod.string().min(1).max(requestUploadUrlBodyNameMax),
+  "size": zod.number().min(1).max(requestUploadUrlBodySizeMax).multipleOf(requestUploadUrlBodySizeMultipleOf),
+  "contentType": zod.enum(['image/jpeg', 'image/png', 'image/webp'])
+})
+
+export const requestUploadUrlResponseMetadataNameMax = 255;
+
+export const requestUploadUrlResponseMetadataSizeMax = 5242880;
+export const requestUploadUrlResponseMetadataSizeMultipleOf = 1;
+
+
+
+export const RequestUploadUrlResponse = zod.object({
+  "uploadURL": zod.string(),
+  "objectPath": zod.string(),
+  "metadata": zod.object({
+  "name": zod.string().min(1).max(requestUploadUrlResponseMetadataNameMax),
+  "size": zod.number().min(1).max(requestUploadUrlResponseMetadataSizeMax).multipleOf(requestUploadUrlResponseMetadataSizeMultipleOf),
+  "contentType": zod.enum(['image/jpeg', 'image/png', 'image/webp'])
+})
+})
+
+
+/**
+ * @summary Serve a private uploaded object to its owner or an administrator
+ */
+export const GetStorageObjectParams = zod.object({
+  "objectPath": zod.coerce.string()
+})
+
+export const GetStorageObjectResponse = zod.unknown()
 
 

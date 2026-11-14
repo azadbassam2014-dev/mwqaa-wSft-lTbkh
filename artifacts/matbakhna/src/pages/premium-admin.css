@@ -80,6 +80,17 @@
   transition: border-color .2s ease, box-shadow .2s ease;
 }
 .mk-payment-form input:focus, .mk-comment-form textarea:focus { border-color: hsl(var(--primary) / .7); box-shadow: 0 0 0 3px hsl(var(--primary) / .1); }
+.mk-payment-or { margin: 4px 0; display: flex; align-items: center; gap: 10px; color: hsl(var(--muted-foreground)); font-size: 11px; }
+.mk-payment-or::before, .mk-payment-or::after { height: 1px; flex: 1; background: hsl(var(--border)); content: ""; }
+.mk-receipt-picker { min-height: 62px; padding: 12px 14px; border: 1px dashed hsl(96 35% 50% / .55); border-radius: 13px; display: flex; flex-direction: column; justify-content: center; gap: 4px; background: hsl(91 35% 95% / .6); color: hsl(var(--foreground)); cursor: pointer; }
+.mk-receipt-picker:hover, .mk-receipt-file-input:focus-visible + .mk-receipt-picker { border-color: hsl(var(--primary)); background: hsl(91 35% 95%); }
+.mk-receipt-picker span { font-size: 12px; font-weight: 700; }
+.mk-receipt-picker small { color: hsl(var(--muted-foreground)); font-size: 10px; font-weight: 400; }
+.mk-receipt-file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+.mk-receipt-preview { padding: 8px 10px; border: 1px solid hsl(var(--border)); border-radius: 12px; display: flex; align-items: center; gap: 10px; background: hsl(var(--card)); font-size: 11px; }
+.mk-receipt-preview img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
+.mk-receipt-preview span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-receipt-preview button { margin-right: auto; padding: 6px 8px; border: 0; border-radius: 8px; background: hsl(var(--muted)); color: hsl(var(--foreground)); font-size: 10px; }
 .mk-premium-primary {
   min-height: 45px;
   padding: 11px 18px;
@@ -177,6 +188,11 @@
 .mk-payment-table td { padding: 14px 17px; border-top: 1px solid hsl(var(--border) / .7); color: hsl(var(--foreground)); font-size: 11px; vertical-align: middle; }
 .mk-payment-table tbody tr:hover { background: hsl(var(--background) / .55); }
 .mk-transaction-ref { color: hsl(var(--primary)); font-family: var(--app-font-sans); font-size: 12px; }
+.mk-payment-proof-cell { min-width: 180px; }
+.mk-no-proof-reference { color: hsl(var(--muted-foreground)); font-size: 10px; }
+.mk-receipt-link { width: fit-content; margin-top: 7px; display: flex; align-items: center; gap: 8px; color: hsl(var(--primary)); text-decoration: none; font-size: 10px; font-weight: 700; }
+.mk-receipt-link img { width: 48px; height: 48px; border: 1px solid hsl(var(--border)); border-radius: 9px; object-fit: cover; background: hsl(var(--background)); }
+.mk-receipt-link:hover span { text-decoration: underline; }
 .mk-request-user { display: block; margin-top: 5px; color: hsl(var(--muted-foreground)); font-size: 9px; }
 .mk-request-user b { font-weight: 500; }
 .mk-admin-status { padding: 6px 9px; border-radius: 999px; font-size: 10px; font-weight: 700; }

@@ -14,6 +14,8 @@ tags:
     description: Cooking assistant operations
   - name: premium
     description: Premium access, payment review, and member comments
+  - name: storage
+    description: Private storage for payment proof images
 paths:
   /healthz:
     get:
@@ -88,7 +90,7 @@ paths:
     post:
       operationId: createPremiumPaymentRequest
       tags: [premium]
-      summary: Submit a Zain Cash transfer reference for manual review
+      summary: Submit a Zain Cash transfer reference or proof image for review
       requestBody:
         required: true
         content:
@@ -103,7 +105,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/PremiumPaymentRequest"
         "400":
-          description: Invalid transfer reference
+          description: Provide a valid transfer reference or proof image
         "401":
           description: Authentication required
         "409":
@@ -203,6 +205,55 @@ paths:
           description: Authentication required
         "403":
           description: Administrator access required
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a private upload URL for a payment proof image
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadUrlRequest"
+      responses:
+        "200":
+          description: Presigned upload URL generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+        "400":
+          description: Invalid image metadata
+        "401":
+          description: Authentication required
+        "500":
+          description: Failed to generate upload URL
+  /storage/objects/{objectPath}:
+    get:
+      operationId: getStorageObject
+      tags: [storage]
+      summary: Serve a private uploaded object to its owner or an administrator
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Object content
+          content:
+            "*/*":
+              schema:
+                type: string
+                format: binary
+        "401":
+          description: Authentication required
+        "403":
+          description: Object access denied
+        "404":
+          description: Object not found
 components:
   schemas:
     HealthStatus:
@@ -295,8 +346,9 @@ components:
           type: string
           minLength: 3
           maxLength: 120
-      required:
-        - transactionReference
+        proofObjectPath:
+          type: string
+          minLength: 1
     PremiumPaymentRequest:
       type: object
       properties:
@@ -306,7 +358,9 @@ components:
         userId:
           type: string
         transactionReference:
-          type: string
+          type: [string, "null"]
+        proofObjectPath:
+          type: [string, "null"]
         amountFils:
           type: number
           multipleOf: 1
@@ -322,10 +376,37 @@ components:
         - id
         - userId
         - transactionReference
+        - proofObjectPath
         - amountFils
         - currency
         - status
         - createdAt
+    UploadUrlRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        size:
+          type: number
+          multipleOf: 1
+          minimum: 1
+          maximum: 5242880
+        contentType:
+          type: string
+          enum: [image/jpeg, image/png, image/webp]
+      required: [name, size, contentType]
+    UploadUrlResponse:
+      type: object
+      properties:
+        uploadURL:
+          type: string
+        objectPath:
+          type: string
+        metadata:
+          $ref: "#/components/schemas/UploadUrlRequest"
+      required: [uploadURL, objectPath, metadata]
     PremiumPaymentDecision:
       type: object
       properties:

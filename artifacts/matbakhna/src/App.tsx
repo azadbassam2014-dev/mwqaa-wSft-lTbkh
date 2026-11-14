@@ -8,6 +8,7 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { InstallAppPrompt } from '@/components/install-app-prompt';
 import { GardeningPage } from '@/pages/gardening';
 import { NotebookPage } from '@/pages/notebook';
+import { PremiumAdminPage } from '@/pages/premium-admin';
 import { cleanMarkdownForSpeech } from '@/lib/speech';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -1250,6 +1251,19 @@ function Notebook() {
   );
 }
 
+function PremiumAdmin() {
+  const [, setLocation] = useLocation();
+  return (
+    <div className="mk-app">
+      <Header
+        onSearch={() => setLocation('/')}
+        onFavorites={() => setLocation('/?favorites=1')}
+      />
+      <PremiumAdminPage />
+    </div>
+  );
+}
+
 function RecipeDetail() {
   const { id } = useParams<{ id: string }>();
   const [, setLocation] = useLocation();
@@ -1389,6 +1403,7 @@ function Router() {
         <Route path="/" component={Home} />
         <Route path="/notebook" component={Notebook} />
         <Route path="/gardening" component={Gardening} />
+        <Route path="/premium-admin" component={PremiumAdmin} />
         <Route path="/recipe/:id" component={RecipeDetail} />
         <Route component={NotFound} />
       </Switch>

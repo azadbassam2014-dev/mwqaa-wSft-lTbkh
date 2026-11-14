@@ -11,5 +11,7 @@ export interface PremiumPaymentRequestInput {
      * @minLength 3
      * @maxLength 120
      */
-  transactionReference: string;
+  transactionReference?: string;
+  /** @minLength 1 */
+  proofObjectPath?: string;
 }

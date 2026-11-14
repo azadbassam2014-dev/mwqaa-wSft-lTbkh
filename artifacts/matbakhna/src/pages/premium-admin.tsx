@@ -19,7 +19,18 @@ function dateLabel(value: string) {
 }
 
 function amountLabel(amountFils: number, currency: string) {
-  return new Intl.NumberFormat('ar', { style: 'currency', currency }).format(amountFils / 100);
+  return new Intl.NumberFormat('ar', {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amountFils / 1000);
+}
+
+function receiptUrl(objectPath: string) {
+  const entityPath = objectPath.replace(/^\/objects\//, '');
+  const encodedPath = entityPath.split('/').map(encodeURIComponent).join('/');
+  return `${import.meta.env.BASE_URL.replace(/\/$/, '')}/api/storage/objects/${encodedPath}`;
 }
 
 function isForbidden(error: unknown) {
@@ -111,10 +122,19 @@ export function PremiumAdminPage() {
               ) : !paymentQuery.data?.length ? (
                 <div className="mk-admin-empty" data-testid="empty-payment-requests"><span><Check size={23} /></span><h3>لا توجد طلبات حالياً</h3><p>ستظهر طلبات التحويل الجديدة هنا للمراجعة.</p></div>
               ) : (
-                <div className="mk-payment-table-wrap"><table className="mk-payment-table"><thead><tr><th scope="col">رقم العملية</th><th scope="col">القيمة</th><th scope="col">تاريخ الإرسال</th><th scope="col">الحالة</th><th scope="col">قرار المشرف</th></tr></thead>
+                <div className="mk-payment-table-wrap"><table className="mk-payment-table"><thead><tr><th scope="col">الإشعار أو رقم العملية</th><th scope="col">القيمة</th><th scope="col">تاريخ الإرسال</th><th scope="col">الحالة</th><th scope="col">قرار المشرف</th></tr></thead>
                   <tbody>{paymentQuery.data.map((request) => (
                     <tr key={request.id} data-testid={`row-payment-request-${request.id}`}>
-                      <td><strong className="mk-transaction-ref" dir="ltr" data-testid={`text-transaction-reference-${request.id}`}>{request.transactionReference}</strong><small className="mk-request-user">معرّف العضو: <b dir="ltr">{request.userId}</b></small></td>
+                      <td className="mk-payment-proof-cell">
+                        {request.transactionReference ? <strong className="mk-transaction-ref" dir="ltr" data-testid={`text-transaction-reference-${request.id}`}>{request.transactionReference}</strong> : <span className="mk-no-proof-reference">لم يُدخل رقم عملية</span>}
+                        {request.proofObjectPath ? (
+                          <a className="mk-receipt-link" href={receiptUrl(request.proofObjectPath)} target="_blank" rel="noreferrer" data-testid={`link-payment-receipt-${request.id}`}>
+                            <img src={receiptUrl(request.proofObjectPath)} alt="إثبات التحويل المرفق" loading="lazy" />
+                            <span>عرض الإيصال</span>
+                          </a>
+                        ) : <small className="mk-request-user">لا توجد صورة مرفقة</small>}
+                        <small className="mk-request-user">معرّف العضو: <b dir="ltr">{request.userId}</b></small>
+                      </td>
                       <td data-testid={`text-payment-amount-${request.id}`}>{amountLabel(request.amountFils, request.currency)}</td>
                       <td>{dateLabel(request.createdAt)}</td>
                       <td><span className={`mk-admin-status ${request.status}`} data-testid={`status-payment-${request.id}`}>{request.status === 'pending' ? 'قيد المراجعة' : request.status === 'approved' ? 'مقبول' : 'مرفوض'}</span></td>

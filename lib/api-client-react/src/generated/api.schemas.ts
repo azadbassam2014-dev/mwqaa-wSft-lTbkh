@@ -51,7 +51,9 @@ export interface PremiumPaymentRequestInput {
      * @minLength 3
      * @maxLength 120
      */
-  transactionReference: string;
+  transactionReference?: string;
+  /** @minLength 1 */
+  proofObjectPath?: string;
 }
 
 export type PremiumPaymentRequestStatus = typeof PremiumPaymentRequestStatus[keyof typeof PremiumPaymentRequestStatus];
@@ -66,11 +68,43 @@ export const PremiumPaymentRequestStatus = {
 export interface PremiumPaymentRequest {
   id: number;
   userId: string;
-  transactionReference: string;
+  /** @nullable */
+  transactionReference: string | null;
+  /** @nullable */
+  proofObjectPath: string | null;
   amountFils: number;
   currency: string;
   status: PremiumPaymentRequestStatus;
   createdAt: string;
+}
+
+export type UploadUrlRequestContentType = typeof UploadUrlRequestContentType[keyof typeof UploadUrlRequestContentType];
+
+
+export const UploadUrlRequestContentType = {
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+} as const;
+
+export interface UploadUrlRequest {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @minimum 1
+     * @maximum 5242880
+     */
+  size: number;
+  contentType: UploadUrlRequestContentType;
+}
+
+export interface UploadUrlResponse {
+  uploadURL: string;
+  objectPath: string;
+  metadata: UploadUrlRequest;
 }
 
 export type PremiumPaymentDecisionDecision = typeof PremiumPaymentDecisionDecision[keyof typeof PremiumPaymentDecisionDecision];

@@ -10,7 +10,10 @@ import type { PremiumPaymentRequestStatus } from './premiumPaymentRequestStatus'
 export interface PremiumPaymentRequest {
   id: number;
   userId: string;
-  transactionReference: string;
+  /** @nullable */
+  transactionReference: string | null;
+  /** @nullable */
+  proofObjectPath: string | null;
   amountFils: number;
   currency: string;
   status: PremiumPaymentRequestStatus;

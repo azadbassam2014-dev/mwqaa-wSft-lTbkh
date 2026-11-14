@@ -20,3 +20,6 @@ export * from './premiumPaymentRequestInput';
 export * from './premiumPaymentRequestStatus';
 export * from './premiumStatus';
 export * from './premiumUpcomingPlant';
+export * from './uploadUrlRequest';
+export * from './uploadUrlRequestContentType';
+export * from './uploadUrlResponse';
