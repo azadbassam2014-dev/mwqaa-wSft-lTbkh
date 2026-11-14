@@ -34,6 +34,40 @@ export const AskCookingAssistantResponse = zod.object({
 
 
 /**
+ * @summary Estimate calories for a meal description or image
+ */
+export const estimateMealCaloriesBodyMealDescriptionMax = 1200;
+
+export const estimateMealCaloriesBodyImageBase64Max = 1800000;
+
+
+
+export const EstimateMealCaloriesBody = zod.object({
+  "mealDescription": zod.string().max(estimateMealCaloriesBodyMealDescriptionMax).optional(),
+  "imageBase64": zod.string().max(estimateMealCaloriesBodyImageBase64Max).optional(),
+  "imageMimeType": zod.enum(['image/jpeg', 'image/png', 'image/webp']).optional()
+})
+
+export const estimateMealCaloriesResponseFoodNameMax = 160;
+
+export const estimateMealCaloriesResponseCaloriesMax = 10000;
+export const estimateMealCaloriesResponseCaloriesMultipleOf = 1;
+
+export const estimateMealCaloriesResponsePortionMax = 240;
+
+export const estimateMealCaloriesResponseNoteMax = 400;
+
+
+
+export const EstimateMealCaloriesResponse = zod.object({
+  "foodName": zod.string().min(1).max(estimateMealCaloriesResponseFoodNameMax),
+  "calories": zod.number().min(1).max(estimateMealCaloriesResponseCaloriesMax).multipleOf(estimateMealCaloriesResponseCaloriesMultipleOf),
+  "portion": zod.string().min(1).max(estimateMealCaloriesResponsePortionMax),
+  "note": zod.string().max(estimateMealCaloriesResponseNoteMax)
+})
+
+
+/**
  * @summary Get the current user's Premium and payment status
  */
 export const getPremiumStatusResponsePriceFilsMultipleOf = 1;

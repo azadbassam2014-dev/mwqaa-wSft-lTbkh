@@ -8,6 +8,7 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { InstallAppPrompt } from '@/components/install-app-prompt';
 import { GardeningPage } from '@/pages/gardening';
 import { NotebookPage } from '@/pages/notebook';
+import { CaloriesPage } from '@/pages/calories';
 import { PremiumAdminPage } from '@/pages/premium-admin';
 import { cleanMarkdownForSpeech } from '@/lib/speech';
 import { Toaster } from '@/components/ui/toaster';
@@ -893,6 +894,7 @@ function Header({ onSearch, onFavorites }: { onSearch?: () => void; onFavorites?
         <Link href="/" className={`mk-nav-link ${location === '/' ? 'active' : ''}`} data-testid="link-home">الرئيسية</Link>
         <Link href="/gardening" className={`mk-nav-link ${location === '/gardening' ? 'active' : ''}`} data-testid="link-gardening"><Sprout size={16} /> الزراعة</Link>
         <Link href="/notebook" className={`mk-nav-link ${location === '/notebook' ? 'active' : ''}`} data-testid="link-notebook"><Bookmark size={16} /> دفتر وصفاتي</Link>
+        <Link href="/calories" className={`mk-nav-link ${location === '/calories' ? 'active' : ''}`} data-testid="link-calories"><Flame size={16} /> سجل السعرات</Link>
         <button className="mk-nav-link" onClick={onFavorites} data-testid="button-header-favorites">وصفاتي المحفوظة</button>
       </nav>
       <div className="mk-header-actions">
@@ -1403,6 +1405,7 @@ function Router() {
         <Route path="/" component={Home} />
         <Route path="/notebook" component={Notebook} />
         <Route path="/gardening" component={Gardening} />
+        <Route path="/calories" component={CaloriesPage} />
         <Route path="/premium-admin" component={PremiumAdmin} />
         <Route path="/recipe/:id" component={RecipeDetail} />
         <Route component={NotFound} />

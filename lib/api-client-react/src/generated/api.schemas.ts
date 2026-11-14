@@ -21,6 +21,43 @@ export interface AiAnswer {
   answer: string;
 }
 
+export type MealCaloriesInputImageMimeType = typeof MealCaloriesInputImageMimeType[keyof typeof MealCaloriesInputImageMimeType];
+
+
+export const MealCaloriesInputImageMimeType = {
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+} as const;
+
+export interface MealCaloriesInput {
+  /** @maxLength 1200 */
+  mealDescription?: string;
+  /** @maxLength 1800000 */
+  imageBase64?: string;
+  imageMimeType?: MealCaloriesInputImageMimeType;
+}
+
+export interface MealCaloriesEstimate {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  foodName: string;
+  /**
+     * @minimum 1
+     * @maximum 10000
+     */
+  calories: number;
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  portion: string;
+  /** @maxLength 400 */
+  note: string;
+}
+
 export interface PremiumStatus {
   isPremium: boolean;
   isAdmin: boolean;

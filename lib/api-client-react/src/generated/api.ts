@@ -23,6 +23,8 @@ import type {
   AiAnswer,
   AiQuestionInput,
   HealthStatus,
+  MealCaloriesEstimate,
+  MealCaloriesInput,
   PremiumComment,
   PremiumCommentInput,
   PremiumGardeningContent,
@@ -208,6 +210,77 @@ export const useAskCookingAssistant = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getAskCookingAssistantMutationOptions(options));
+    }
+
+export const getEstimateMealCaloriesUrl = () => {
+
+
+
+
+  return `/api/ai/estimate-calories`
+}
+
+/**
+ * @summary Estimate calories for a meal description or image
+ */
+export const estimateMealCalories = async (mealCaloriesInput: MealCaloriesInput, options?: Parameters<typeof customFetch>[1]): Promise<MealCaloriesEstimate> => {
+
+  return customFetch<MealCaloriesEstimate>(getEstimateMealCaloriesUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(mealCaloriesInput)
+  }
+);}
+
+
+
+
+
+export const getEstimateMealCaloriesMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof estimateMealCalories>>, TError,{data: BodyType<MealCaloriesInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof estimateMealCalories>>, TError,{data: BodyType<MealCaloriesInput>}, TContext> => {
+
+const mutationKey = ['estimateMealCalories'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof estimateMealCalories>>, {data: BodyType<MealCaloriesInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  estimateMealCalories(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type EstimateMealCaloriesMutationResult = NonNullable<Awaited<ReturnType<typeof estimateMealCalories>>>
+    export type EstimateMealCaloriesMutationBody = BodyType<MealCaloriesInput>
+    export type EstimateMealCaloriesMutationError = ErrorType<void>
+
+    /**
+ * @summary Estimate calories for a meal description or image
+ */
+export const useEstimateMealCalories = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof estimateMealCalories>>, TError,{data: BodyType<MealCaloriesInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof estimateMealCalories>>,
+        TError,
+        {data: BodyType<MealCaloriesInput>},
+        TContext
+      > => {
+      return useMutation(getEstimateMealCaloriesMutationOptions(options));
     }
 
 export const getGetPremiumStatusUrl = () => {

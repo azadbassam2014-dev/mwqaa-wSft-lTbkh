@@ -56,6 +56,32 @@ paths:
           description: Assistant unavailable
         "503":
           description: Assistant configuration or account limit unavailable
+  /ai/estimate-calories:
+    post:
+      operationId: estimateMealCalories
+      tags: [ai]
+      summary: Estimate calories for a meal description or image
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MealCaloriesInput"
+      responses:
+        "200":
+          description: Estimated meal calories
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MealCaloriesEstimate"
+        "400":
+          description: Invalid meal description or image
+        "401":
+          description: Authentication required
+        "502":
+          description: Assistant unavailable
+        "503":
+          description: Assistant configuration unavailable
   /premium/status:
     get:
       operationId: getPremiumStatus
@@ -279,6 +305,38 @@ components:
           type: string
       required:
         - answer
+    MealCaloriesInput:
+      type: object
+      properties:
+        mealDescription:
+          type: string
+          maxLength: 1200
+        imageBase64:
+          type: string
+          maxLength: 1800000
+        imageMimeType:
+          type: string
+          enum: [image/jpeg, image/png, image/webp]
+    MealCaloriesEstimate:
+      type: object
+      properties:
+        foodName:
+          type: string
+          minLength: 1
+          maxLength: 160
+        calories:
+          type: number
+          multipleOf: 1
+          minimum: 1
+          maximum: 10000
+        portion:
+          type: string
+          minLength: 1
+          maxLength: 240
+        note:
+          type: string
+          maxLength: 400
+      required: [foodName, calories, portion, note]
     PremiumStatus:
       type: object
       properties:
