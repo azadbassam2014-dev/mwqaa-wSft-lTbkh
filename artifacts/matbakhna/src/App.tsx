@@ -1153,14 +1153,24 @@ function Home() {
               <input id="recipe-search" type="search" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="ابحثي عن وصفة، مكوّن، أو مزاج..." aria-label="ابحثي عن وصفة" data-testid="input-recipe-search" />
               <button type="submit" data-testid="button-submit-search">بحث</button>
             </form>
-            <Link href="/gardening" className="mk-garden-shortcut" data-testid="link-gardening-shortcut">
-              <span className="mk-garden-shortcut-icon"><Sprout size={20} /></span>
-              <span className="mk-garden-shortcut-copy">
-                <strong>الزراعة المنزلية</strong>
-                <small>ابدئي بتجربة زراعة الجزر</small>
-              </span>
-              <ArrowLeft className="mk-garden-shortcut-arrow" size={17} />
-            </Link>
+            <div className="mk-home-shortcuts" aria-label="أقسام أسهل طبخة">
+              <Link href="/gardening" className="mk-garden-shortcut" data-testid="link-gardening-shortcut">
+                <span className="mk-garden-shortcut-icon"><Sprout size={20} /></span>
+                <span className="mk-garden-shortcut-copy">
+                  <strong>الزراعة المنزلية</strong>
+                  <small>ابدئي بتجربة زراعة الجزر</small>
+                </span>
+                <ArrowLeft className="mk-garden-shortcut-arrow" size={17} />
+              </Link>
+              <Link href="/calories" className="mk-garden-shortcut mk-calories-shortcut" data-testid="link-calories-shortcut">
+                <span className="mk-garden-shortcut-icon"><Flame size={20} /></span>
+                <span className="mk-garden-shortcut-copy">
+                  <strong>السعرات والوجبات</strong>
+                  <small>صوّري وجبتك أو اكتبيها</small>
+                </span>
+                <ArrowLeft className="mk-garden-shortcut-arrow" size={17} />
+              </Link>
+            </div>
             <CookingAssistant />
           </div>
           <div className="mk-hero-visual mk-animate mk-delay-2">

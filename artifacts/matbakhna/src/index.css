@@ -336,6 +336,11 @@ button { cursor: pointer; }
 .mk-assistant-speak:hover, .mk-assistant-speak[aria-pressed="true"] {
   border-color: hsl(var(--primary) / .45); background: hsl(var(--primary) / .08); color: hsl(var(--primary));
 }
+.mk-home-shortcuts {
+  width: 100%; max-width: 530px; margin-top: 14px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+}
+.mk-home-shortcuts .mk-garden-shortcut { min-width: 0; max-width: none; margin-top: 0; padding: 11px; gap: 9px; }
 .mk-garden-shortcut {
   width: 100%; max-width: 530px; margin-top: 14px; padding: 12px 14px;
   display: flex; align-items: center; gap: 12px; border: 1px solid hsl(93 25% 73%);
@@ -352,6 +357,10 @@ button { cursor: pointer; }
 .mk-garden-shortcut-copy strong { font-size: 13px; }
 .mk-garden-shortcut-copy small { color: hsl(var(--muted-foreground)); font-size: 11px; }
 .mk-garden-shortcut-arrow { color: hsl(96 35% 28%); }
+.mk-calories-shortcut { border-color: hsl(15 45% 78%); background: linear-gradient(110deg, hsl(15 80% 97%), hsl(var(--card))); }
+.mk-calories-shortcut:hover { box-shadow: var(--shadow-md); }
+.mk-calories-shortcut .mk-garden-shortcut-icon { background: hsl(15 72% 90%); color: hsl(var(--primary)); }
+.mk-calories-shortcut .mk-garden-shortcut-arrow { color: hsl(var(--primary)); }
 .mk-garden-page { padding-top: 24px; padding-bottom: 76px; }
 .mk-garden-hero {
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
@@ -457,6 +466,7 @@ button { cursor: pointer; }
   .mk-hero-copy { font-size: 15px; }
   .mk-search { border-radius: 15px; }
   .mk-search button { padding: 11px 13px; }
+  .mk-home-shortcuts { grid-template-columns: 1fr; }
   .mk-hero-visual { min-height: 260px; }
   .mk-hero-photo { height: 265px; width: 90%; border-radius: 100px 18px 18px 18px; }
   .mk-section { padding-bottom: 48px; }
