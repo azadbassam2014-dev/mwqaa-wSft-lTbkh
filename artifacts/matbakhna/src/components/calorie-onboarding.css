@@ -1,0 +1,50 @@
+.cal-onboarding-dialog {
+  direction: rtl;
+  width: min(540px, calc(100% - 28px));
+  max-width: 540px;
+  max-height: min(88dvh, 760px);
+  overflow-y: auto;
+  border: 1px solid #e4d8c6 !important;
+  border-radius: 24px !important;
+  background: #fffaf2 !important;
+  color: #45301f !important;
+  padding: 26px !important;
+  box-shadow: 0 28px 90px rgba(45, 31, 17, .26) !important;
+}
+.cal-onboarding-dialog > button {
+  left: 17px;
+  right: auto;
+  color: #806f60;
+}
+.cal-onboarding-header { gap: 8px; padding-left: 28px; }
+.cal-onboarding-mark {
+  width: 40px; height: 40px; display: grid; place-items: center; margin-bottom: 3px;
+  border-radius: 14px 14px 14px 5px; background: #bd4727; color: #fffaf2;
+}
+.cal-onboarding-kicker { margin: 0; color: #bd4727; font-size: 11px; font-weight: 700; }
+.cal-onboarding-header h2 { color: #45301f; font-family: var(--app-font-serif); font-size: 24px; line-height: 1.4; }
+.cal-onboarding-header p:last-child { margin: 0; color: #806f60; font-size: 12px; line-height: 1.8; }
+.cal-onboarding-form { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 13px; margin-top: 8px; }
+.cal-onboarding-form > label { display: grid; gap: 6px; min-width: 0; color: #45301f; font-size: 12px; font-weight: 600; }
+.cal-onboarding-form > label > span { display: flex; align-items: center; gap: 6px; }
+.cal-onboarding-form input, .cal-onboarding-form select {
+  width: 100%; min-width: 0; min-height: 42px; padding: 9px 11px;
+  border: 1px solid #e4d8c6; border-radius: 11px; outline: none;
+  background: #fffdf8; color: #45301f; font: inherit; font-size: 12px;
+}
+.cal-onboarding-form input:focus, .cal-onboarding-form select:focus { border-color: rgba(189,71,39,.65); box-shadow: 0 0 0 3px rgba(189,71,39,.1); }
+.cal-onboarding-wide { grid-column: 1 / -1; }
+.cal-onboarding-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 2px; }
+.cal-onboarding-save, .cal-onboarding-skip {
+  min-height: 42px; border-radius: 11px; padding: 9px 15px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.cal-onboarding-save { border: 0; background: #bd4727; color: #fffaf2; }
+.cal-onboarding-save:hover { background: #a93d20; }
+.cal-onboarding-skip { border: 1px solid #e4d8c6; background: transparent; color: #806f60; }
+.cal-onboarding-error { grid-column: 1 / -1; margin: 0; color: #a83e32; font-size: 11px; line-height: 1.7; }
+.cal-onboarding-privacy { margin: 12px 0 0; color: #806f60; font-size: 10px; line-height: 1.8; }
+@media (max-width: 520px) {
+  .cal-onboarding-dialog { padding: 22px 18px !important; }
+  .cal-onboarding-form { gap: 11px; }
+  .cal-onboarding-header h2 { font-size: 21px; }
+}

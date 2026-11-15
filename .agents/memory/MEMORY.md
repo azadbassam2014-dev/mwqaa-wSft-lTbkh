@@ -1,2 +1,2 @@
 - [Gemini model availability](gemini-model-availability.md) — check current deprecations; Gemini 1.5 Flash is shut down, so retries cannot fix its 404.
-- [OpenAPI URI formats](openapi-uri-zod-compat.md) — Orval emits `zod.url()` for `format: uri`, which fails with this workspace's Zod 3.
+- [OpenAPI/Zod compatibility](openapi-uri-zod-compat.md) — Orval emits unsupported `zod.url()` and `zod.int()` in this Zod 3 workspace; omit URI format and use `multipleOf: 1`.

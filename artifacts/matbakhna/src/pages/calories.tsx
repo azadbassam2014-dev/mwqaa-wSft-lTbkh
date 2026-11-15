@@ -1,22 +1,16 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useUser } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
+import { CALORIE_PROFILE_STORAGE_KEY, type CalorieProfile } from '@/lib/calorie-profile';
 import {
   getGetCalorieUsageQueryKey,
   useEstimateMealCalories,
   useGetCalorieUsage,
 } from '@workspace/api-client-react';
-import { Activity, AlertCircle, Camera, Check, Flame, Info, Leaf, LoaderCircle, Trash2, Utensils, X } from 'lucide-react';
+import { Activity, AlertCircle, CalendarDays, Camera, Check, Flame, Info, Leaf, LoaderCircle, Trash2, Utensils, X } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
+import { balancedWeekMenu } from '@/lib/calorie-week-menu';
 import './calories.css';
-
-export type CalorieProfile = {
-  age: number;
-  heightCm: number;
-  weightKg: number;
-  sex: 'male' | 'female' | 'unspecified';
-  activity: 'sedentary' | 'light' | 'moderate' | 'high' | 'very-active';
-};
 
 export type FoodEntry = {
   id: string;
@@ -26,7 +20,6 @@ export type FoodEntry = {
   portion: string;
 };
 
-const PROFILE_KEY = 'as-hal-tabkha-calorie-profile-v1';
 const ENTRIES_KEY = 'as-hal-tabkha-food-entries-v1';
 const MAX_IMAGE_BASE64 = 1_800_000;
 const activityFactors: Record<CalorieProfile['activity'], number> = {
@@ -65,7 +58,7 @@ function isEntry(value: unknown): value is FoodEntry {
 function readLocalData(): LocalData {
   const fallback: LocalData = { profile: null, entries: [], error: '' };
   try {
-    const rawProfile = window.localStorage.getItem(PROFILE_KEY);
+    const rawProfile = window.localStorage.getItem(CALORIE_PROFILE_STORAGE_KEY);
     const rawEntries = window.localStorage.getItem(ENTRIES_KEY);
     let profile: CalorieProfile | null = null;
     let entries: FoodEntry[] = [];
@@ -165,6 +158,7 @@ export function CaloriesPage() {
   const [estimateNote, setEstimateNote] = useState('');
   const [today, setToday] = useState(localDateKey);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const previousUsageDate = useRef(today);
   const estimate = useMemo(() => localData.profile ? estimateMaintenance(localData.profile) : null, [localData.profile]);
   const todayEntries = useMemo(
     () => localData.entries.filter((entry) => entry.date === today),
@@ -174,6 +168,9 @@ export function CaloriesPage() {
   const target = estimate ? (estimate.high === null ? estimate.low : Math.round((estimate.low + estimate.high) / 2)) : null;
   const remaining = target === null ? null : target - totalCalories;
   const progress = target ? Math.min(100, (totalCalories / target) * 100) : 0;
+  const bmiBelowHealthyRange = localData.profile
+    ? localData.profile.weightKg / ((localData.profile.heightCm / 100) ** 2) < 18.5
+    : false;
 
   useEffect(() => {
     document.title = 'سجل السعرات | أسهل طبخة';
@@ -182,6 +179,8 @@ export function CaloriesPage() {
   }, []);
 
   useEffect(() => {
+    if (previousUsageDate.current === today) return;
+    previousUsageDate.current = today;
     if (isSignedIn) void usageQuery.refetch();
   }, [today, isSignedIn, usageQuery.refetch]);
 
@@ -216,7 +215,7 @@ export function CaloriesPage() {
       activity: profileDraft.activity as CalorieProfile['activity'],
     };
     try {
-      window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      window.localStorage.setItem(CALORIE_PROFILE_STORAGE_KEY, JSON.stringify(profile));
       setLocalData((current) => ({ ...current, profile, error: '' }));
     } catch {
       setLocalData((current) => ({ ...current, profile, error: 'تعذّر حفظ الملف على هذا الجهاز. يمكنك المحاولة مجدداً.' }));
@@ -308,9 +307,7 @@ export function CaloriesPage() {
       clearPhoto();
     } catch (error) {
       setEstimateError(getReadableError(error));
-      if ((error as { status?: number } | null)?.status === 429) {
-        await usageQuery.refetch();
-      }
+      await usageQuery.refetch();
     }
   }
 
@@ -477,6 +474,35 @@ export function CaloriesPage() {
                   ))}
                 </div>
               )}
+            </section>
+            <section className="cal-card cal-weekly-menu" aria-labelledby="cal-weekly-menu-title" data-testid="section-weekly-meals">
+              <div className="cal-weekly-heading">
+                <span className="cal-weekly-icon" aria-hidden="true"><CalendarDays size={19} /></span>
+                <div>
+                  <h2 id="cal-weekly-menu-title">أفكار وجبات متوازنة للأسبوع</h2>
+                  <p>اقتراحات منزلية متنوعة، وليست حمية أو وصفة مضمونة لإنقاص الوزن.</p>
+                </div>
+              </div>
+              {bmiBelowHealthyRange ? (
+                <div className="cal-weekly-caution" role="note" data-testid="status-weight-guidance-caution">
+                  <strong>قد لا تكون إرشادات إنقاص الوزن مناسبة لك.</strong>
+                  <p>مؤشر كتلة الجسم تقدير أولي فقط وليس تشخيصاً. تحدث مع مختص قبل محاولة خفض وزنك، ويمكنك الاستفادة من الوصفات المتوازنة دون هدف إنقاص.</p>
+                </div>
+              ) : (
+                <div className="cal-week-grid">
+                  {balancedWeekMenu.map((menu) => (
+                    <article className="cal-week-day" key={menu.day} data-testid={`card-week-menu-${menu.day}`}>
+                      <h3>{menu.day}</h3>
+                      <p><strong>الفطور</strong>{menu.breakfast}</p>
+                      <p><strong>الغداء</strong>{menu.lunch}</p>
+                      <p><strong>العشاء</strong>{menu.dinner}</p>
+                    </article>
+                  ))}
+                </div>
+              )}
+              <p className="cal-weekly-safety">
+                تناول وجبات كافية ومتنوعة، ولا تمنع مجموعات غذائية أو تتبع تقليلاً شديداً للسعرات. إذا كنت حاملاً أو مرضعة أو لديك حالة صحية، استشر مختصاً قبل تغيير نمط أكلك.
+              </p>
             </section>
           </div>
 

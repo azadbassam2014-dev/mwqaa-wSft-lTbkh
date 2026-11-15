@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { askCookingAssistant } from '@workspace/api-client-react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { InstallAppPrompt } from '@/components/install-app-prompt';
+import { CalorieOnboarding } from '@/components/calorie-onboarding';
 import { GardeningPage } from '@/pages/gardening';
 import { NotebookPage } from '@/pages/notebook';
 import { CaloriesPage } from '@/pages/calories';
@@ -1466,6 +1467,7 @@ function ClerkProviderWithRoutes() {
       routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
     >
       <ClerkQueryClientCacheInvalidator />
+      <CalorieOnboarding />
       <Switch>
         {/* The optional wildcard is required for Clerk OAuth callback paths. */}
         <Route path="/sign-in/*?" component={SignInPage} />

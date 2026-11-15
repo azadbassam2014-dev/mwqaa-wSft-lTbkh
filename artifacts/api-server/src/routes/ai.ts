@@ -186,8 +186,10 @@ async function generateGeminiText(
   let providerStatus: string | undefined;
   let providerCode: number | undefined;
   let transportErrorType: string | undefined;
+  let attemptsMade = 0;
 
   for (let attempt = 1; attempt <= maxGeminiAttempts; attempt += 1) {
+    attemptsMade = attempt;
     let response: Response;
     try {
       response = await fetch(requestUrl, {
@@ -252,7 +254,7 @@ async function generateGeminiText(
   req.log.error(
     {
       model: geminiModel,
-      attempts: maxGeminiAttempts,
+      attempts: attemptsMade,
       status: finalStatus,
       providerStatus,
       providerCode,
