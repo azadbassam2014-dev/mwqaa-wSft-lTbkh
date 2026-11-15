@@ -34,9 +34,9 @@ const initialDraft: ProfileDraft = {
 function isSavedProfile(value: unknown): value is CalorieProfile {
   if (!value || typeof value !== 'object') return false;
   const profile = value as Partial<CalorieProfile>;
-  return Number.isFinite(profile.age) && Number(profile.age) >= 18
-    && Number.isFinite(profile.heightCm) && Number(profile.heightCm) >= 100
-    && Number.isFinite(profile.weightKg) && Number(profile.weightKg) >= 30
+  return Number.isInteger(profile.age) && Number(profile.age) >= 10 && Number(profile.age) <= 120
+    && Number.isFinite(profile.heightCm) && Number(profile.heightCm) >= 100 && Number(profile.heightCm) <= 250
+    && Number.isFinite(profile.weightKg) && Number(profile.weightKg) >= 30 && Number(profile.weightKg) <= 350
     && ['male', 'female', 'unspecified'].includes(String(profile.sex))
     && ['sedentary', 'light', 'moderate', 'high', 'very-active'].includes(String(profile.activity));
 }
@@ -85,8 +85,8 @@ export function CalorieOnboarding() {
     const age = Number(draft.age);
     const heightCm = Number(draft.heightCm);
     const weightKg = Number(draft.weightKg);
-    if (!Number.isFinite(age) || age < 18 || age > 120) {
-      setError('هذه الحاسبة والإرشادات مخصصة للبالغين من 18 عاماً فما فوق.');
+    if (!Number.isInteger(age) || age < 10 || age > 120) {
+      setError('العمر المسموح به 10 سنوات أو أكثر.');
       return;
     }
     if (!Number.isFinite(heightCm) || heightCm < 100 || heightCm > 250) {
@@ -123,7 +123,7 @@ export function CalorieOnboarding() {
           <p className="cal-onboarding-kicker">أسهل طبخة</p>
           <DialogTitle>لنبدأ بما يناسب يومك</DialogTitle>
           <DialogDescription>
-            أدخل بياناتك الأساسية لنقدّر احتياجك اليومي ونقترح أفكار وجبات متوازنة.
+            أدخل بياناتك الأساسية. نعرض تقدير الاحتياج اليومي للبالغين فقط، وأفكار وجبات عامة للجميع.
           </DialogDescription>
         </DialogHeader>
 
@@ -132,7 +132,7 @@ export function CalorieOnboarding() {
         <form className="cal-onboarding-form" onSubmit={saveProfile}>
           <label>
             <span>العمر</span>
-            <input type="number" min="18" max="120" inputMode="numeric" value={draft.age} onChange={(event) => updateDraft('age', event.target.value)} placeholder="18 عاماً أو أكثر" data-testid="input-onboarding-age" />
+            <input type="number" min="10" max="120" step="1" inputMode="numeric" value={draft.age} onChange={(event) => updateDraft('age', event.target.value)} placeholder="10 سنوات أو أكثر" data-testid="input-onboarding-age" />
           </label>
           <label>
             <span>الطول (سم)</span>
@@ -167,7 +167,7 @@ export function CalorieOnboarding() {
           </div>
         </form>
         <p className="cal-onboarding-privacy">
-          تُحفظ البيانات على هذا الجهاز فقط. الإرشادات عامة للبالغين وليست بديلاً عن استشارة مختص.
+          تُحفظ البيانات على هذا الجهاز فقط. لمن هم دون 18 عاماً لا نحدد هدف سعرات أو نقدم نصائح لإنقاص الوزن.
         </p>
       </DialogContent>
     </Dialog>

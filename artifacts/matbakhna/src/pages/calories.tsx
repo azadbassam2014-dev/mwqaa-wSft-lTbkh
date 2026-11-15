@@ -42,7 +42,9 @@ function localDateKey(date = new Date()) {
 function isProfile(value: unknown): value is CalorieProfile {
   if (!value || typeof value !== 'object') return false;
   const item = value as Partial<CalorieProfile>;
-  return Number.isFinite(item.age) && Number.isFinite(item.heightCm) && Number.isFinite(item.weightKg)
+  return Number.isInteger(item.age) && Number(item.age) >= 10 && Number(item.age) <= 120
+    && Number.isFinite(item.heightCm) && Number(item.heightCm) >= 100 && Number(item.heightCm) <= 250
+    && Number.isFinite(item.weightKg) && Number(item.weightKg) >= 30 && Number(item.weightKg) <= 350
     && ['male', 'female', 'unspecified'].includes(String(item.sex))
     && ['sedentary', 'light', 'moderate', 'high', 'very-active'].includes(String(item.activity));
 }
@@ -159,7 +161,11 @@ export function CaloriesPage() {
   const [today, setToday] = useState(localDateKey);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previousUsageDate = useRef(today);
-  const estimate = useMemo(() => localData.profile ? estimateMaintenance(localData.profile) : null, [localData.profile]);
+  const isMinor = localData.profile !== null && localData.profile.age < 18;
+  const estimate = useMemo(
+    () => localData.profile && localData.profile.age >= 18 ? estimateMaintenance(localData.profile) : null,
+    [localData.profile],
+  );
   const todayEntries = useMemo(
     () => localData.entries.filter((entry) => entry.date === today),
     [localData.entries, today],
@@ -168,7 +174,7 @@ export function CaloriesPage() {
   const target = estimate ? (estimate.high === null ? estimate.low : Math.round((estimate.low + estimate.high) / 2)) : null;
   const remaining = target === null ? null : target - totalCalories;
   const progress = target ? Math.min(100, (totalCalories / target) * 100) : 0;
-  const bmiBelowHealthyRange = localData.profile
+  const bmiBelowHealthyRange = localData.profile && localData.profile.age >= 18
     ? localData.profile.weightKg / ((localData.profile.heightCm / 100) ** 2) < 18.5
     : false;
 
@@ -206,7 +212,7 @@ export function CaloriesPage() {
     const age = Number(profileDraft.age);
     const heightCm = Number(profileDraft.heightCm);
     const weightKg = Number(profileDraft.weightKg);
-    if (!Number.isFinite(age) || age < 18 || age > 120) { setProfileError('العمر يجب أن يكون 18 عاماً أو أكثر.'); return; }
+    if (!Number.isInteger(age) || age < 10 || age > 120) { setProfileError('العمر المسموح به 10 سنوات أو أكثر.'); return; }
     if (!Number.isFinite(heightCm) || heightCm < 100 || heightCm > 250) { setProfileError('أدخل طولاً بين 100 و250 سم.'); return; }
     if (!Number.isFinite(weightKg) || weightKg < 30 || weightKg > 350) { setProfileError('أدخل وزناً بين 30 و350 كغ.'); return; }
     const profile: CalorieProfile = {
@@ -341,7 +347,7 @@ export function CaloriesPage() {
           <div>
             <p className="cal-kicker"><Leaf size={15} /> مساحة هادئة لعاداتك اليومية</p>
             <h1 id="calorie-page-title">افهم يومك، <span>بلا أحكام.</span></h1>
-            <p className="cal-hero-copy">سجّل ما تأكله بطريقتك، وخذ فكرة تقريبية عن احتياجك اليومي. خطوة بسيطة، من دون قواعد قاسية.</p>
+            <p className="cal-hero-copy">سجّل ما تأكله بطريقتك، وخذ فكرة تقريبية عن السعرات. لا نحدد هدفاً يومياً لمن هم دون 18.</p>
           </div>
           <time className="cal-date" dateTime={today} data-testid="text-calorie-date">
             {new Intl.DateTimeFormat('ar', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${today}T12:00:00`))}
@@ -359,25 +365,31 @@ export function CaloriesPage() {
                   <h2 className="cal-title" id="cal-summary-title">على مهل، لقمة بلقمة</h2>
                 </div>
                 <span className="cal-day-label" data-testid="status-daily-progress">
-                  {target === null ? 'أكمل ملفك لحساب التقدير' : remaining !== null && remaining >= 0 ? 'ضمن تقديرك اليومي' : 'تجاوزت التقدير اليومي'}
+                  {isMinor ? 'لا نحدد هدفاً لمن هم دون 18' : target === null ? 'أكمل ملفك لحساب التقدير' : remaining !== null && remaining >= 0 ? 'ضمن تقديرك اليومي' : 'تجاوزت التقدير اليومي'}
                 </span>
               </div>
               <div className="cal-number-row">
                 <strong className="cal-number" data-testid="text-calorie-total">{formatCalories(totalCalories)}</strong>
                 <span className="cal-unit">سعرة مسجّلة اليوم</span>
               </div>
-              <div className="cal-progress" role="progressbar" aria-label="التقدم نحو التقدير اليومي" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)} data-testid="progress-calorie-day">
-                <div className={`cal-progress-fill ${remaining !== null && remaining < 0 ? 'over' : ''}`} style={{ width: `${progress}%` }} />
-              </div>
+              {isMinor ? (
+                <div className="cal-minor-note" role="note" data-testid="status-minor-calorie-guidance">
+                  لا نحدد احتياجاً يومياً أو هدفاً لتقليل الوزن لمن هم دون 18؛ احتياجات النمو تختلف. استشر ولي الأمر ومختصاً صحياً.
+                </div>
+              ) : (
+                <div className="cal-progress" role="progressbar" aria-label="التقدم نحو التقدير اليومي" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)} data-testid="progress-calorie-day">
+                  <div className={`cal-progress-fill ${remaining !== null && remaining < 0 ? 'over' : ''}`} style={{ width: `${progress}%` }} />
+                </div>
+              )}
               <div className="cal-meter-legend">
                 <span>المسجّل: <strong data-testid="text-progress-total">{formatCalories(totalCalories)}</strong></span>
-                <span>{target === null ? 'التقدير يظهر بعد حفظ بياناتك' : `التقدير: ${formatCalories(target)} سعرة`}</span>
+                <span>{isMinor ? 'لا يوجد هدف يومي لمن هم دون 18' : target === null ? 'التقدير يظهر بعد حفظ بياناتك' : `التقدير: ${formatCalories(target)} سعرة`}</span>
               </div>
               <div className="cal-mini-stats">
                 <div className="cal-mini-stat">
-                  <small>{remaining !== null && remaining < 0 ? 'فوق التقدير' : 'المتبقي من التقدير'}</small>
+                  <small>{isMinor ? 'الهدف اليومي' : remaining !== null && remaining < 0 ? 'فوق التقدير' : 'المتبقي من التقدير'}</small>
                   <strong data-testid="text-calorie-remaining">
-                    {remaining === null ? '—' : `${formatCalories(Math.abs(remaining))} سعرة`}
+                    {isMinor ? 'غير متاح' : remaining === null ? '—' : `${formatCalories(Math.abs(remaining))} سعرة`}
                   </strong>
                 </div>
                 <div className="cal-mini-stat">
@@ -391,15 +403,15 @@ export function CaloriesPage() {
               <div className="cal-section-head">
                 <div>
                   <h2>بياناتك الأساسية</h2>
-                  <p>تُحفظ على هذا الجهاز فقط لتقدير احتياجك اليومي.</p>
+                  <p>تُحفظ على هذا الجهاز فقط لعرض الميزات المناسبة لعمرك.</p>
                 </div>
                 <Activity size={20} color="#55733d" aria-hidden="true" />
               </div>
               <div className="cal-fields">
                 <div className="cal-field">
                   <label htmlFor="cal-age">العمر</label>
-                  <input id="cal-age" type="number" inputMode="numeric" min="18" max="120" value={profileDraft.age} onChange={(event) => updateDraft('age', event.target.value)} placeholder="مثال: ٣٢" aria-invalid={Boolean(profileError && !profileDraft.age)} data-testid="input-calorie-age" />
-                  <span className="cal-hint">18 عاماً أو أكثر</span>
+                  <input id="cal-age" type="number" inputMode="numeric" min="10" max="120" step="1" value={profileDraft.age} onChange={(event) => updateDraft('age', event.target.value)} placeholder="مثال: ٣٢" aria-invalid={Boolean(profileError && !profileDraft.age)} data-testid="input-calorie-age" />
+                  <span className="cal-hint">10 سنوات أو أكثر</span>
                 </div>
                 <div className="cal-field">
                   <label htmlFor="cal-height">الطول (سم)</label>
@@ -431,7 +443,7 @@ export function CaloriesPage() {
               {profileError && <p className="cal-form-error" role="alert" data-testid="status-profile-error">{profileError}</p>}
               <button className="cal-action cal-profile-submit" type="submit" data-testid="button-save-profile">
                 {localData.profile ? <Check size={17} /> : <Flame size={17} />}
-                {localData.profile ? 'حفظ التغييرات' : 'احسب تقديري اليومي'}
+                {localData.profile ? 'حفظ التغييرات' : Number(profileDraft.age) >= 18 ? 'احسب تقديري اليومي' : 'حفظ البيانات'}
               </button>
               {estimate && (
                 <div className="cal-estimate-result" data-testid="status-maintenance-estimate">
@@ -483,6 +495,12 @@ export function CaloriesPage() {
                   <p>اقتراحات منزلية متنوعة، وليست حمية أو وصفة مضمونة لإنقاص الوزن.</p>
                 </div>
               </div>
+              {isMinor && (
+                <div className="cal-weekly-caution" role="note" data-testid="status-minor-meal-guidance">
+                  <strong>هذه أفكار عامة وليست خطة لإنقاص الوزن.</strong>
+                  <p>لمن هم دون 18، لا تتبع حمية أو تقلل الطعام بهدف خسارة الوزن دون إشراف ولي الأمر ومختص صحي، فاحتياجات النمو تختلف من شخص لآخر.</p>
+                </div>
+              )}
               {bmiBelowHealthyRange ? (
                 <div className="cal-weekly-caution" role="note" data-testid="status-weight-guidance-caution">
                   <strong>قد لا تكون إرشادات إنقاص الوزن مناسبة لك.</strong>
@@ -596,7 +614,7 @@ export function CaloriesPage() {
             </form>
             <div className="cal-disclaimer" role="note" data-testid="text-calorie-disclaimer">
               <Info size={16} />
-              <span>هذا تقدير تقريبي للبالغين باستخدام معادلة شائعة، وليس نصيحة طبية أو نظاماً غذائياً موصى به. احتياج كل شخص يختلف، وتقدير الوجبات قد لا يكون دقيقاً.</span>
+              <span>هدف السعرات الشخصي يُقدّر للبالغين فقط بمعادلة تقريبية، ولا نقدّم هدفاً لمن هم دون 18 لاختلاف احتياجات النمو. تقدير الوجبات ليس نصيحة طبية وقد لا يكون دقيقاً.</span>
             </div>
           </aside>
         </div>
